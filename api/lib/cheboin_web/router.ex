@@ -40,6 +40,7 @@ defmodule CheboinWeb.Router do
 
     get "/", FarmController, :show
 
+    # Herd and milk
     resources "/animals", AnimalController, except: [:new, :edit]
 
     get "/milk", MilkController, :index
@@ -47,11 +48,32 @@ defmodule CheboinWeb.Router do
     patch "/milk/:id", MilkController, :update
     delete "/milk/:id", MilkController, :delete
 
-  # Signed in AND a member of the farm in the URL.
-  # Every future farm resource (animals, milk, sales...) goes here.
-  scope "/api/farms/:farm_id", CheboinWeb do
-    pipe_through [:api, :authenticated, :farm_scoped]
+    # Money (owner only)
+    get "/buyers", BuyerController, :index
+    post "/buyers", BuyerController, :create
 
-    get "/", FarmController, :show
+    get "/sales", SaleController, :index
+    post "/sales", SaleController, :create
+    post "/sales/:id/payments", SaleController, :pay
+    delete "/sales/:id", SaleController, :delete
+
+    get "/expenses", ExpenseController, :index
+    post "/expenses", ExpenseController, :create
+    delete "/expenses/:id", ExpenseController, :delete
+    post "/feed-purchases", ExpenseController, :create_feed
+
+    get "/budgets", BudgetController, :show
+    put "/budgets", BudgetController, :upsert
+
+    get "/reports/monthly", ReportController, :monthly
+
+    # Reproduction
+    post "/heat-events", ReproductionController, :heat
+    post "/inseminations", ReproductionController, :insemination
+    post "/pregnancy-checks", ReproductionController, :pregnancy_check
+    post "/calvings", ReproductionController, :calving
+
+    get "/reminders", ReminderController, :index
+    post "/reminders/:id/complete", ReminderController, :complete
   end
 end
