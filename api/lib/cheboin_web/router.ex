@@ -46,5 +46,12 @@ defmodule CheboinWeb.Router do
     post "/milk", MilkController, :create
     patch "/milk/:id", MilkController, :update
     delete "/milk/:id", MilkController, :delete
+
+  # Signed in AND a member of the farm in the URL.
+  # Every future farm resource (animals, milk, sales...) goes here.
+  scope "/api/farms/:farm_id", CheboinWeb do
+    pipe_through [:api, :authenticated, :farm_scoped]
+
+    get "/", FarmController, :show
   end
 end
