@@ -29,6 +29,18 @@ defmodule Cheboin.Sales do
     |> Repo.insert(on_conflict: :nothing, conflict_target: :id)
   end
 
+  def get_sale(farm_id, id) do
+    from(s in MilkSale, where: s.farm_id == ^farm_id and s.id == ^id and is_nil(s.deleted_at))
+    |> Repo.one()
+  end
+
+  @doc "Soft delete: history is kept and the deletion can sync."
+  def delete_sale(%MilkSale{} = sale) do
+    sale
+    |> Ecto.Changeset.change(deleted_at: DateTime.utc_now())
+    |> Repo.update()
+  end
+
   def list_sales(farm_id, start_date, end_date) do
     from(s in MilkSale,
       where:

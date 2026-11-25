@@ -20,6 +20,18 @@ defmodule Cheboin.Finance do
     |> Repo.insert(on_conflict: :nothing, conflict_target: :id)
   end
 
+  def get_expense(farm_id, id) do
+    from(e in Expense, where: e.farm_id == ^farm_id and e.id == ^id and is_nil(e.deleted_at))
+    |> Repo.one()
+  end
+
+  @doc "Soft delete: history is kept and the deletion can sync."
+  def delete_expense(%Expense{} = expense) do
+    expense
+    |> Ecto.Changeset.change(deleted_at: DateTime.utc_now())
+    |> Repo.update()
+  end
+
   def list_expenses(farm_id, start_date, end_date) do
     expenses_in_range(farm_id, start_date, end_date)
     |> order_by([e], desc: e.spent_on, desc: e.inserted_at)

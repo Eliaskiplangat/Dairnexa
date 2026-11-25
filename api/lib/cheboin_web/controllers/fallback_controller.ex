@@ -21,4 +21,10 @@ defmodule CheboinWeb.FallbackController do
     |> put_status(:unprocessable_entity)
     |> json(%{errors: %{field => [message]}})
   end
+
+  def call(conn, {:error, :invalid_amount}) do
+    conn
+    |> put_status(:unprocessable_entity)
+    |> json(%{errors: %{"amount_cents" => ["must be greater than zero"]}})
+  end
 end
