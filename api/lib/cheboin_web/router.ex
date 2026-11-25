@@ -5,23 +5,39 @@ defmodule CheboinWeb.Router do
     plug :accepts, ["json"]
   end
 
-  scope "/api", CheboinWeb do
-    pipe_through :api
+  pipeline :authenticated do
+    plug CheboinWeb.Plugs.Authenticate
   end
 
-  # Enable LiveDashboard in development
-  if Application.compile_env(:cheboin, :dev_routes) do
-    # If you want to use the LiveDashboard in production, you should put
-    # it behind authentication and allow only admins to access it.
-    # If your application does not have an admins-only section yet,
-    # you can use Plug.BasicAuth to set up some basic authentication
-    # as long as you are also using SSL (which you should anyway).
-    import Phoenix.LiveDashboard.Router
+  pipeline :farm_scoped do
+    plug CheboinWeb.Plugs.FarmScope
+  end
 
-    scope "/dev" do
-      pipe_through [:fetch_session, :protect_from_forgery]
+  # Public: login
+  scope "/api", CheboinWeb do
+    pipe_through :api
 
-      live_dashboard "/dashboard", metrics: CheboinWeb.Telemetry
-    end
+    post "/auth/otp", AuthController, :request_otp
+    post "/auth/verify", AuthController, :verify_otp
+  end
+
+  # Signed in
+  scope "/api", CheboinWeb do
+    pipe_through [:api, :authenticated]
+
+    get "/me", AuthController, :me
+    patch "/me", AuthController, :update_me
+    delete "/auth/session", AuthController, :logout
+
+    get "/farms", FarmController, :index
+    post "/farms", FarmController, :create
+  end
+
+  # Signed in AND a member of the farm in the URL.
+  # Every future farm resource (animals, milk, sales...) goes here.
+  scope "/api/farms/:farm_id", CheboinWeb do
+    pipe_through [:api, :authenticated, :farm_scoped]
+
+    get "/", FarmController, :show
   end
 end

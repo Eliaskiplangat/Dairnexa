@@ -12,6 +12,12 @@ defmodule Cheboin.Accounts do
     Repo.get_by(User, phone: User.normalize_phone_number(phone))
   end
 
+  @doc "Updates a profile. Only name and language can change; phone cannot."
+  def update_user(%User{} = user, attrs) do
+    attrs = Map.take(attrs, ["name", "language", :name, :language])
+    user |> User.changeset(attrs) |> Repo.update()
+  end
+
   @doc "Creates a farm and makes the user its owner, atomically."
   def create_farm(%User{} = user, attrs) do
     Multi.new()
@@ -32,12 +38,26 @@ defmodule Cheboin.Accounts do
     Repo.get_by(Membership, user_id: user_id, farm_id: farm_id)
   end
 
+  def get_farm(id), do: Repo.get(Farm, id)
+
   def list_farms_for_user(%User{id: user_id}) do
     from(f in Farm,
       join: m in Membership,
       on: m.farm_id == f.id,
       where: m.user_id == ^user_id,
       order_by: f.name
+    )
+    |> Repo.all()
+  end
+
+  @doc "Returns `[{farm, role}]` for every farm the user belongs to."
+  def list_farms_with_roles(%User{id: user_id}) do
+    from(f in Farm,
+      join: m in Membership,
+      on: m.farm_id == f.id,
+      where: m.user_id == ^user_id,
+      order_by: f.name,
+      select: {f, m.role}
     )
     |> Repo.all()
   end

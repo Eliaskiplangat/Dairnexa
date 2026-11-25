@@ -29,3 +29,6 @@ config :phoenix, :plug_init_mode, :runtime
 # Sort query params output of verified routes for robust url comparisons
 config :phoenix,
   sort_verified_routes_query_params: true
+
+# SMS in tests: deliver messages to the calling process so tests can read them
+config :cheboin, :sms_adapter, Cheboin.Notifications.TestAdapter
