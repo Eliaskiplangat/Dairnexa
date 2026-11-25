@@ -14,6 +14,26 @@ defmodule Cheboin.Milk do
     |> Repo.insert(on_conflict: :nothing, conflict_target: :id)
   end
 
+  def get_record(farm_id, id) do
+    from(m in MilkRecord, where: m.farm_id == ^farm_id and m.id == ^id and is_nil(m.deleted_at))
+    |> Repo.one()
+  end
+
+  @doc "Corrects a record (wrong litres, wrong session...). The id never changes."
+  def update_record(%MilkRecord{} = record, attrs) do
+    record
+    |> MilkRecord.changeset(Map.drop(attrs, ["id", :id]))
+    |> check_animal_in_farm(record.farm_id)
+    |> Repo.update()
+  end
+
+  @doc "Soft delete, so history is kept and the deletion can sync."
+  def delete_record(%MilkRecord{} = record) do
+    record
+    |> Ecto.Changeset.change(deleted_at: DateTime.utc_now())
+    |> Repo.update()
+  end
+
   def list_records(farm_id, date) do
     from(m in MilkRecord,
       where: m.farm_id == ^farm_id and m.recorded_on == ^date and is_nil(m.deleted_at),

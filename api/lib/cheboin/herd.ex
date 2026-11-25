@@ -23,11 +23,15 @@ defmodule Cheboin.Herd do
   def create_animal(farm_id, attrs) do
     %Animal{farm_id: farm_id}
     |> Animal.changeset(attrs)
+    |> check_dam_in_farm(farm_id)
     |> Repo.insert()
   end
 
   def update_animal(%Animal{} = animal, attrs) do
-    animal |> Animal.changeset(attrs) |> Repo.update()
+    animal
+    |> Animal.changeset(attrs)
+    |> check_dam_in_farm(animal.farm_id)
+    |> Repo.update()
   end
 
   @doc "Soft delete: history is kept and the deletion can sync to phones."
@@ -36,4 +40,21 @@ defmodule Cheboin.Herd do
     |> Ecto.Changeset.change(deleted_at: DateTime.utc_now())
     |> Repo.update()
   end
+
+  # A cow's dam must be on the same farm, or farms could probe each other's animals.
+  defp check_dam_in_farm(%{valid?: true} = changeset, farm_id) do
+    case Ecto.Changeset.get_field(changeset, :dam_id) do
+      nil ->
+        changeset
+
+      dam_id ->
+        if animal_in_farm?(farm_id, dam_id) do
+          changeset
+        else
+          Ecto.Changeset.add_error(changeset, :dam_id, "does not belong to this farm")
+        end
+    end
+  end
+
+  defp check_dam_in_farm(changeset, _farm_id), do: changeset
 end
