@@ -61,3 +61,6 @@ config :phoenix, :stacktrace_depth, 20
 
 # Initialize plugs at runtime for faster development compilation
 config :phoenix, :plug_init_mode, :runtime
+
+# SMS in development: print messages (including login codes) to the console
+config :cheboin, :sms_adapter, Cheboin.Notifications.LogAdapter
