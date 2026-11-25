@@ -6,6 +6,7 @@ defmodule Cheboin.Sales.Buyer do
   @foreign_key_type :binary_id
 
   schema "buyers" do
+    field :sync_cursor, :integer
     field :name, :string
     field :kind, Ecto.Enum, values: [:cooperative, :broker, :household, :other], default: :other
     field :phone, :string

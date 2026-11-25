@@ -7,6 +7,7 @@ defmodule Cheboin.Reproduction.Reminder do
   @kinds [:return_to_heat, :pregnancy_check, :dry_off, :expected_calving, :ready_to_rebreed]
 
   schema "reminders" do
+    field :sync_cursor, :integer
     field :source_id, :binary_id
     field :kind, Ecto.Enum, values: @kinds
     field :due_on, :date
