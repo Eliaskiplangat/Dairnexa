@@ -34,10 +34,17 @@ defmodule CheboinWeb.Router do
   end
 
   # Signed in AND a member of the farm in the URL.
-  # Every future farm resource (animals, milk, sales...) goes here.
+  # Every farm resource goes here; controllers add per-role permissions.
   scope "/api/farms/:farm_id", CheboinWeb do
     pipe_through [:api, :authenticated, :farm_scoped]
 
     get "/", FarmController, :show
+
+    resources "/animals", AnimalController, except: [:new, :edit]
+
+    get "/milk", MilkController, :index
+    post "/milk", MilkController, :create
+    patch "/milk/:id", MilkController, :update
+    delete "/milk/:id", MilkController, :delete
   end
 end

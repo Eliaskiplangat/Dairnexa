@@ -1,0 +1,24 @@
+defmodule CheboinWeb.FallbackController do
+  @moduledoc """
+  Turns `{:error, ...}` results from controller `with` blocks into responses,
+  so controllers only write the happy path.
+  """
+  use CheboinWeb, :controller
+  alias CheboinWeb.Errors
+
+  def call(conn, {:error, :not_found}) do
+    conn |> put_status(:not_found) |> json(%{error: "not_found"})
+  end
+
+  def call(conn, {:error, %Ecto.Changeset{} = changeset}) do
+    conn
+    |> put_status(:unprocessable_entity)
+    |> json(%{errors: Errors.changeset_errors(changeset)})
+  end
+
+  def call(conn, {:error, {:invalid, field, message}}) do
+    conn
+    |> put_status(:unprocessable_entity)
+    |> json(%{errors: %{field => [message]}})
+  end
+end
