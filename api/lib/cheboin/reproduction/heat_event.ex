@@ -6,6 +6,7 @@ defmodule Cheboin.Reproduction.HeatEvent do
   @foreign_key_type :binary_id
 
   schema "heat_events" do
+    field :sync_cursor, :integer
     field :observed_on, :date
     field :notes, :string
     field :deleted_at, :utc_datetime_usec

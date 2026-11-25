@@ -6,6 +6,7 @@ defmodule Cheboin.Milk.MilkRecord do
   @foreign_key_type :binary_id
 
   schema "milk_records" do
+    field :sync_cursor, :integer
     field :recorded_on, :date
     field :session, Ecto.Enum, values: [:morning, :midday, :evening]
     field :litres, :decimal

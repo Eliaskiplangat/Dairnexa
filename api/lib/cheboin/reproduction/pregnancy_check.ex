@@ -6,6 +6,7 @@ defmodule Cheboin.Reproduction.PregnancyCheck do
   @foreign_key_type :binary_id
 
   schema "pregnancy_checks" do
+    field :sync_cursor, :integer
     field :checked_on, :date
     field :result, Ecto.Enum, values: [:pregnant, :not_pregnant]
     field :method, Ecto.Enum, values: [:palpation, :ultrasound, :other]

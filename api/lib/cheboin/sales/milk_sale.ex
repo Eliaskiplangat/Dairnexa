@@ -6,6 +6,7 @@ defmodule Cheboin.Sales.MilkSale do
   @foreign_key_type :binary_id
 
   schema "milk_sales" do
+    field :sync_cursor, :integer
     field :sold_on, :date
     field :litres, :decimal
     field :price_cents, :integer

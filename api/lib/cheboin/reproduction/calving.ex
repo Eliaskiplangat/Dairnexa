@@ -6,6 +6,7 @@ defmodule Cheboin.Reproduction.Calving do
   @foreign_key_type :binary_id
 
   schema "calvings" do
+    field :sync_cursor, :integer
     field :calved_on, :date
     field :outcome, Ecto.Enum, values: [:live, :stillborn, :died], default: :live
     field :calf_sex, Ecto.Enum, values: [:female, :male]

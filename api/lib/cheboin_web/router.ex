@@ -75,5 +75,9 @@ defmodule CheboinWeb.Router do
 
     get "/reminders", ReminderController, :index
     post "/reminders/:id/complete", ReminderController, :complete
+
+    # Offline sync
+    get "/sync/pull", SyncController, :pull
+    post "/sync/push", SyncController, :push
   end
 end

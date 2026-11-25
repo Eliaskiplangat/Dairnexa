@@ -6,6 +6,7 @@ defmodule Cheboin.Herd.Animal do
   @foreign_key_type :binary_id
 
   schema "animals" do
+    field :sync_cursor, :integer
     field :tag, :string
     field :name, :string
     field :breed, :string

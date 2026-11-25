@@ -8,6 +8,7 @@ defmodule Cheboin.Finance.Expense do
   @categories [:feed, :vet, :labour, :transport, :other]
 
   schema "expenses" do
+    field :sync_cursor, :integer
     field :category, Ecto.Enum, values: @categories
     field :spent_on, :date
     field :amount_cents, :integer

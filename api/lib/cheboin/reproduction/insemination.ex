@@ -6,6 +6,7 @@ defmodule Cheboin.Reproduction.Insemination do
   @foreign_key_type :binary_id
 
   schema "inseminations" do
+    field :sync_cursor, :integer
     field :inseminated_on, :date
     field :method, Ecto.Enum, values: [:ai, :bull]
     field :sire, :string
