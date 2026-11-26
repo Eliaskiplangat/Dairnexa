@@ -30,6 +30,20 @@ config :logger, :default_formatter,
 # Use Jason for JSON parsing in Phoenix
 config :phoenix, :json_library, Jason
 
+# Background jobs (Oban keeps its queue in Postgres)
+config :cheboin, Oban,
+  engine: Oban.Engines.Basic,
+  repo: Cheboin.Repo,
+  queues: [default: 10, sms: 5],
+  plugins: [
+    {Oban.Plugins.Pruner, max_age: 60 * 60 * 24 * 7},
+    {Oban.Plugins.Cron,
+     crontab: [
+       # 05:00 UTC is 08:00 in Kenya: text farmers their reminders for the day
+       {"0 5 * * *", Cheboin.Workers.ReminderDispatcher}
+     ]}
+  ]
+
 # Import environment specific config. This must remain at the bottom
 # of this file so it overrides the configuration defined above.
 import_config "#{config_env()}.exs"

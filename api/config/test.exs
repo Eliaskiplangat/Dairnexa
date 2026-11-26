@@ -32,3 +32,14 @@ config :phoenix,
 
 # SMS in tests: deliver messages to the calling process so tests can read them
 config :cheboin, :sms_adapter, Cheboin.Notifications.TestAdapter
+
+# Oban in tests: jobs are only inserted, never run on their own
+config :cheboin, Oban, testing: :manual, queues: false, plugins: false
+
+# Africa's Talking in tests: requests go to a Req.Test stub, never the network
+config :cheboin, Cheboin.Notifications.AfricasTalkingAdapter,
+  username: "sandbox",
+  api_key: "test-key",
+  sender_id: nil,
+  base_url: "https://api.sandbox.africastalking.com",
+  req_options: [plug: {Req.Test, Cheboin.Notifications.AfricasTalkingAdapter}, retry: false]

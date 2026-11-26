@@ -14,6 +14,7 @@ defmodule Cheboin.Application do
       {Phoenix.PubSub, name: Cheboin.PubSub},
       # Start a worker by calling: Cheboin.Worker.start_link(arg)
       # {Cheboin.Worker, arg},
+      {Oban, Application.fetch_env!(:cheboin, Oban)},
       # Start to serve requests, typically the last entry
       CheboinWeb.Endpoint
     ]

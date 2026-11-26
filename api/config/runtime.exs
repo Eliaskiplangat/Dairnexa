@@ -100,3 +100,22 @@ if config_env() == :prod do
   #
   # Check `Plug.SSL` for all available options in `force_ssl`.
 end
+
+# Real SMS through Africa's Talking. Set AT_API_KEY to turn it on:
+#   AT_USERNAME   your Africa's Talking username (use "sandbox" for the sandbox)
+#   AT_API_KEY    your API key
+#   AT_SENDER_ID  optional approved sender id (shown as the sender)
+#   AT_ENV        "production" for real sends; anything else uses the sandbox
+if config_env() != :test and System.get_env("AT_API_KEY") do
+  config :cheboin, :sms_adapter, Cheboin.Notifications.AfricasTalkingAdapter
+
+  config :cheboin, Cheboin.Notifications.AfricasTalkingAdapter,
+    username: System.get_env("AT_USERNAME", "sandbox"),
+    api_key: System.fetch_env!("AT_API_KEY"),
+    sender_id: System.get_env("AT_SENDER_ID"),
+    base_url:
+      if(System.get_env("AT_ENV") == "production",
+        do: "https://api.africastalking.com",
+        else: "https://api.sandbox.africastalking.com"
+      )
+end
