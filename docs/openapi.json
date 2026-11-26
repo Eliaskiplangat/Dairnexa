@@ -1,0 +1,3992 @@
+{
+  "components": {
+    "responses": {
+      "Forbidden": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        },
+        "description": "Your role on this farm does not allow this"
+      },
+      "NotFound": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        },
+        "description": "Not found, or you are not a member of this farm"
+      },
+      "Unauthorized": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        },
+        "description": "Missing, invalid or expired token"
+      },
+      "ValidationError": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ValidationError"
+            }
+          }
+        },
+        "description": "The data was not valid. Keys are field names."
+      }
+    },
+    "schemas": {
+      "SyncPushRequest": {
+        "properties": {
+          "mutations": {
+            "items": {
+              "$ref": "#/components/schemas/SyncMutation"
+            },
+            "maxItems": 200,
+            "type": "array"
+          }
+        },
+        "required": [
+          "mutations"
+        ],
+        "type": "object"
+      },
+      "Buyer": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "cooperative",
+              "broker",
+              "household",
+              "other"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind"
+        ],
+        "type": "object"
+      },
+      "Farm": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "location": {
+            "nullable": true,
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "owner",
+              "worker",
+              "vet",
+              "coop_officer"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "role"
+        ],
+        "type": "object"
+      },
+      "ProfileUpdate": {
+        "properties": {
+          "language": {
+            "enum": [
+              "en",
+              "sw"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ExpenseCreate": {
+        "properties": {
+          "amount_cents": {
+            "type": "integer"
+          },
+          "category": {
+            "enum": [
+              "feed",
+              "vet",
+              "labour",
+              "transport",
+              "other"
+            ],
+            "type": "string"
+          },
+          "description": {
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "item": {
+            "nullable": true,
+            "type": "string"
+          },
+          "quantity": {
+            "description": "A decimal number as a string, e.g. \"12.5\"",
+            "example": "12.5",
+            "nullable": true,
+            "type": "string"
+          },
+          "spent_on": {
+            "example": "2026-11-25",
+            "format": "date",
+            "type": "string"
+          },
+          "unit": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "spent_on",
+          "amount_cents"
+        ],
+        "type": "object"
+      },
+      "OtpRequest": {
+        "properties": {
+          "phone": {
+            "description": "Kenyan number, e.g. 0712345678 or +254712345678",
+            "type": "string"
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "type": "object"
+      },
+      "Animal": {
+        "properties": {
+          "breed": {
+            "nullable": true,
+            "type": "string"
+          },
+          "dam_id": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "date_of_birth": {
+            "example": "2026-11-25",
+            "format": "date",
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "dry",
+              "sold",
+              "dead"
+            ],
+            "type": "string"
+          },
+          "tag": {
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "tag",
+          "status"
+        ],
+        "type": "object"
+      },
+      "InseminationCreate": {
+        "properties": {
+          "animal_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "inseminated_on": {
+            "example": "2026-11-25",
+            "format": "date",
+            "type": "string"
+          },
+          "method": {
+            "enum": [
+              "ai",
+              "bull"
+            ],
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "sire": {
+            "type": "string"
+          },
+          "technician": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "animal_id",
+          "inseminated_on",
+          "method"
+        ],
+        "type": "object"
+      },
+      "Session": {
+        "properties": {
+          "new_user": {
+            "type": "boolean"
+          },
+          "token": {
+            "type": "string"
+          },
+          "user": {
+            "$ref": "#/components/schemas/User"
+          }
+        },
+        "required": [
+          "token",
+          "new_user",
+          "user"
+        ],
+        "type": "object"
+      },
+      "PregnancyCheckCreate": {
+        "properties": {
+          "checked_on": {
+            "example": "2026-11-25",
+            "format": "date",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "insemination_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "method": {
+            "enum": [
+              "palpation",
+              "ultrasound",
+              "other"
+            ],
+            "type": "string"
+          },
+          "result": {
+            "enum": [
+              "pregnant",
+              "not_pregnant"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "insemination_id",
+          "checked_on",
+          "result"
+        ],
+        "type": "object"
+      },
+      "VerifyRequest": {
+        "properties": {
+          "code": {
+            "description": "The 6-digit code from the SMS",
+            "type": "string"
+          },
+          "device": {
+            "description": "Optional device label, up to 100 characters",
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "phone",
+          "code"
+        ],
+        "type": "object"
+      },
+      "AnimalUpdate": {
+        "properties": {
+          "breed": {
+            "nullable": true,
+            "type": "string"
+          },
+          "dam_id": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "date_of_birth": {
+            "example": "2026-11-25",
+            "format": "date",
+            "nullable": true,
+            "type": "string"
+          },
+          "name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "dry",
+              "sold",
+              "dead"
+            ],
+            "type": "string"
+          },
+          "tag": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "Expense": {
+        "properties": {
+          "amount_cents": {
+            "type": "integer"
+          },
+          "category": {
+            "enum": [
+              "feed",
+              "vet",
+              "labour",
+              "transport",
+              "other"
+            ],
+            "type": "string"
+          },
+          "description": {
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "item": {
+            "nullable": true,
+            "type": "string"
+          },
+          "quantity": {
+            "description": "A decimal number as a string, e.g. \"12.5\"",
+            "example": "12.5",
+            "nullable": true,
+            "type": "string"
+          },
+          "spent_on": {
+            "example": "2026-11-25",
+            "format": "date",
+            "type": "string"
+          },
+          "unit": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "category",
+          "spent_on",
+          "amount_cents"
+        ],
+        "type": "object"
+      },
+      "BudgetLine": {
+        "properties": {
+          "actual_cents": {
+            "type": "integer"
+          },
+          "category": {
+            "enum": [
+              "feed",
+              "vet",
+              "labour",
+              "transport",
+              "other"
+            ],
+            "type": "string"
+          },
+          "planned_cents": {
+            "type": "integer"
+          },
+          "remaining_cents": {
+            "description": "Negative when over budget",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "category",
+          "planned_cents",
+          "actual_cents",
+          "remaining_cents"
+        ],
+        "type": "object"
+      },
+      "SyncChange": {
+        "properties": {
+          "cursor": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "op": {
+            "enum": [
+              "upsert",
+              "delete"
+            ],
+            "type": "string"
+          },
+          "record": {
+            "additionalProperties": true,
+            "description": "The record's fields. For a delete it is the tombstone, which includes `id` and `deleted_at`.",
+            "type": "object"
+          },
+          "table": {
+            "enum": [
+              "animals",
+              "milk_records",
+              "buyers",
+              "milk_sales",
+              "expenses",
+              "heat_events",
+              "inseminations",
+              "pregnancy_checks",
+              "calvings",
+              "reminders"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "table",
+          "op",
+          "cursor",
+          "record"
+        ],
+        "type": "object"
+      },
+      "SyncPull": {
+        "properties": {
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/SyncChange"
+            },
+            "type": "array"
+          },
+          "cursor": {
+            "description": "Save this and send it next time",
+            "format": "int64",
+            "type": "integer"
+          },
+          "has_more": {
+            "description": "If true, pull again straight away",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "changes",
+          "cursor",
+          "has_more"
+        ],
+        "type": "object"
+      },
+      "CalvingCreate": {
+        "properties": {
+          "animal_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "calf_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "calf_sex": {
+            "enum": [
+              "female",
+              "male"
+            ],
+            "type": "string"
+          },
+          "calved_on": {
+            "example": "2026-11-25",
+            "format": "date",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "insemination_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "outcome": {
+            "enum": [
+              "live",
+              "stillborn",
+              "died"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "animal_id",
+          "calved_on"
+        ],
+        "type": "object"
+      },
+      "BudgetReport": {
+        "properties": {
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/BudgetLine"
+            },
+            "type": "array"
+          },
+          "month": {
+            "example": "2026-11-25",
+            "format": "date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "month",
+          "categories"
+        ],
+        "type": "object"
+      },
+      "MilkRecord": {
+        "properties": {
+          "animal_id": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "litres": {
+            "description": "A decimal number as a string, e.g. \"12.5\"",
+            "example": "12.5",
+            "type": "string"
+          },
+          "notes": {
+            "nullable": true,
+            "type": "string"
+          },
+          "recorded_on": {
+            "example": "2026-11-25",
+            "format": "date",
+            "type": "string"
+          },
+          "session": {
+            "enum": [
+              "morning",
+              "midday",
+              "evening"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "recorded_on",
+          "session",
+          "litres"
+        ],
+        "type": "object"
+      },
+      "Sale": {
+        "properties": {
+          "amount_cents": {
+            "description": "Total: litres x price, computed by the server, in cents (KES x 100)",
+            "type": "integer"
+          },
+          "buyer_id": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "litres": {
+            "description": "A decimal number as a string, e.g. \"12.5\"",
+            "example": "12.5",
+            "type": "string"
+          },
+          "notes": {
+            "nullable": true,
+            "type": "string"
+          },
+          "paid_cents": {
+            "description": "Received so far, in cents (KES x 100)",
+            "type": "integer"
+          },
+          "price_cents": {
+            "description": "Price per litre, in cents (KES x 100)",
+            "type": "integer"
+          },
+          "sold_on": {
+            "example": "2026-11-25",
+            "format": "date",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "unpaid",
+              "partial",
+              "paid"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "sold_on",
+          "litres",
+          "price_cents",
+          "amount_cents",
+          "paid_cents",
+          "status"
+        ],
+        "type": "object"
+      },
+      "MonthlyReport": {
+        "properties": {
+          "expenses_cents": {
+            "type": "integer"
+          },
+          "feed_cost_cents": {
+            "type": "integer"
+          },
+          "feed_cost_per_litre_cents": {
+            "description": "A decimal number as a string, e.g. \"12.5\"",
+            "example": "12.5",
+            "nullable": true,
+            "type": "string"
+          },
+          "income_cents": {
+            "type": "integer"
+          },
+          "litres_produced": {
+            "description": "A decimal number as a string, e.g. \"12.5\"",
+            "example": "12.5",
+            "type": "string"
+          },
+          "litres_sold": {
+            "description": "A decimal number as a string, e.g. \"12.5\"",
+            "example": "12.5",
+            "type": "string"
+          },
+          "month": {
+            "example": "2026-11-25",
+            "format": "date",
+            "type": "string"
+          },
+          "profit_cents": {
+            "description": "Negative for a loss",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "month",
+          "litres_produced",
+          "litres_sold",
+          "income_cents",
+          "expenses_cents",
+          "profit_cents",
+          "feed_cost_cents"
+        ],
+        "type": "object"
+      },
+      "HeatEventCreate": {
+        "properties": {
+          "animal_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "observed_on": {
+            "example": "2026-11-25",
+            "format": "date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "animal_id",
+          "observed_on"
+        ],
+        "type": "object"
+      },
+      "SyncPushResponse": {
+        "properties": {
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/SyncResult"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "results"
+        ],
+        "type": "object"
+      },
+      "RemindersList": {
+        "properties": {
+          "reminders": {
+            "items": {
+              "$ref": "#/components/schemas/ReminderWithAnimal"
+            },
+            "type": "array"
+          },
+          "until": {
+            "example": "2026-11-25",
+            "format": "date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "until",
+          "reminders"
+        ],
+        "type": "object"
+      },
+      "Calving": {
+        "properties": {
+          "animal_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "calf_id": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "calf_sex": {
+            "enum": [
+              "female",
+              "male",
+              null
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "calved_on": {
+            "example": "2026-11-25",
+            "format": "date",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "insemination_id": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "notes": {
+            "nullable": true,
+            "type": "string"
+          },
+          "outcome": {
+            "enum": [
+              "live",
+              "stillborn",
+              "died"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "animal_id",
+          "calved_on",
+          "outcome"
+        ],
+        "type": "object"
+      },
+      "MilkRecordUpdate": {
+        "properties": {
+          "animal_id": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "litres": {
+            "description": "A decimal number as a string, e.g. \"12.5\"",
+            "example": "12.5",
+            "type": "string"
+          },
+          "notes": {
+            "nullable": true,
+            "type": "string"
+          },
+          "recorded_on": {
+            "example": "2026-11-25",
+            "format": "date",
+            "type": "string"
+          },
+          "session": {
+            "enum": [
+              "morning",
+              "midday",
+              "evening"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "AnimalCreate": {
+        "properties": {
+          "breed": {
+            "nullable": true,
+            "type": "string"
+          },
+          "dam_id": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "date_of_birth": {
+            "example": "2026-11-25",
+            "format": "date",
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "description": "Optional: phones generate their own",
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "dry",
+              "sold",
+              "dead"
+            ],
+            "type": "string"
+          },
+          "tag": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "tag"
+        ],
+        "type": "object"
+      },
+      "User": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "language": {
+            "enum": [
+              "en",
+              "sw"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "phone",
+          "language"
+        ],
+        "type": "object"
+      },
+      "BuyerCreate": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "cooperative",
+              "broker",
+              "household",
+              "other"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "HeatEvent": {
+        "properties": {
+          "animal_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "notes": {
+            "nullable": true,
+            "type": "string"
+          },
+          "observed_on": {
+            "example": "2026-11-25",
+            "format": "date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "animal_id",
+          "observed_on"
+        ],
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "errors": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "errors"
+        ],
+        "type": "object"
+      },
+      "ReminderWithAnimal": {
+        "properties": {
+          "animal": {
+            "properties": {
+              "id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "name": {
+                "nullable": true,
+                "type": "string"
+              },
+              "tag": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "tag"
+            ],
+            "type": "object"
+          },
+          "due_on": {
+            "example": "2026-11-25",
+            "format": "date",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "return_to_heat",
+              "pregnancy_check",
+              "dry_off",
+              "expected_calving",
+              "ready_to_rebreed"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "done",
+              "cancelled"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "due_on",
+          "status",
+          "animal"
+        ],
+        "type": "object"
+      },
+      "SaleCreate": {
+        "properties": {
+          "buyer_id": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "litres": {
+            "description": "A decimal number as a string, e.g. \"12.5\"",
+            "example": "12.5",
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "price_cents": {
+            "description": "Price per litre, in cents (KES x 100)",
+            "type": "integer"
+          },
+          "sold_on": {
+            "example": "2026-11-25",
+            "format": "date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "sold_on",
+          "litres",
+          "price_cents"
+        ],
+        "type": "object"
+      },
+      "SyncResult": {
+        "properties": {
+          "code": {
+            "enum": [
+              "validation",
+              "forbidden",
+              "unsupported",
+              "invalid"
+            ],
+            "type": "string"
+          },
+          "errors": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "object"
+          },
+          "id": {
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "error"
+            ],
+            "type": "string"
+          },
+          "table": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "table",
+          "id",
+          "status"
+        ],
+        "type": "object"
+      },
+      "MeResponse": {
+        "properties": {
+          "farms": {
+            "items": {
+              "$ref": "#/components/schemas/Farm"
+            },
+            "type": "array"
+          },
+          "user": {
+            "$ref": "#/components/schemas/User"
+          }
+        },
+        "required": [
+          "user",
+          "farms"
+        ],
+        "type": "object"
+      },
+      "PaymentCreate": {
+        "properties": {
+          "amount_cents": {
+            "description": "Cents received now",
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "amount_cents"
+        ],
+        "type": "object"
+      },
+      "Reminder": {
+        "properties": {
+          "due_on": {
+            "example": "2026-11-25",
+            "format": "date",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "return_to_heat",
+              "pregnancy_check",
+              "dry_off",
+              "expected_calving",
+              "ready_to_rebreed"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "done",
+              "cancelled"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "due_on",
+          "status"
+        ],
+        "type": "object"
+      },
+      "ExpenseList": {
+        "properties": {
+          "by_category": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object"
+          },
+          "expenses": {
+            "items": {
+              "$ref": "#/components/schemas/Expense"
+            },
+            "type": "array"
+          },
+          "from": {
+            "example": "2026-11-25",
+            "format": "date",
+            "type": "string"
+          },
+          "to": {
+            "example": "2026-11-25",
+            "format": "date",
+            "type": "string"
+          },
+          "total_cents": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "expenses",
+          "total_cents",
+          "by_category"
+        ],
+        "type": "object"
+      },
+      "Budget": {
+        "properties": {
+          "category": {
+            "enum": [
+              "feed",
+              "vet",
+              "labour",
+              "transport",
+              "other"
+            ],
+            "type": "string"
+          },
+          "month": {
+            "example": "2026-11-25",
+            "format": "date",
+            "type": "string"
+          },
+          "planned_cents": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "month",
+          "category",
+          "planned_cents"
+        ],
+        "type": "object"
+      },
+      "MilkDay": {
+        "properties": {
+          "date": {
+            "example": "2026-11-25",
+            "format": "date",
+            "type": "string"
+          },
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/MilkRecord"
+            },
+            "type": "array"
+          },
+          "total_litres": {
+            "description": "A decimal number as a string, e.g. \"12.5\"",
+            "example": "12.5",
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "records",
+          "total_litres"
+        ],
+        "type": "object"
+      },
+      "SaleList": {
+        "properties": {
+          "from": {
+            "example": "2026-11-25",
+            "format": "date",
+            "type": "string"
+          },
+          "outstanding_cents": {
+            "description": "Owed to the farm across all time, in cents (KES x 100)",
+            "type": "integer"
+          },
+          "sales": {
+            "items": {
+              "$ref": "#/components/schemas/Sale"
+            },
+            "type": "array"
+          },
+          "to": {
+            "example": "2026-11-25",
+            "format": "date",
+            "type": "string"
+          },
+          "total_income_cents": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "sales",
+          "total_income_cents",
+          "outstanding_cents"
+        ],
+        "type": "object"
+      },
+      "MilkRecordCreate": {
+        "properties": {
+          "animal_id": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "litres": {
+            "description": "A decimal number as a string, e.g. \"12.5\"",
+            "example": "12.5",
+            "type": "string"
+          },
+          "notes": {
+            "nullable": true,
+            "type": "string"
+          },
+          "recorded_on": {
+            "example": "2026-11-25",
+            "format": "date",
+            "type": "string"
+          },
+          "session": {
+            "enum": [
+              "morning",
+              "midday",
+              "evening"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "recorded_on",
+          "session",
+          "litres"
+        ],
+        "type": "object"
+      },
+      "Insemination": {
+        "properties": {
+          "animal_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "expected_calving_on": {
+            "example": "2026-11-25",
+            "format": "date",
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "inseminated_on": {
+            "example": "2026-11-25",
+            "format": "date",
+            "type": "string"
+          },
+          "method": {
+            "enum": [
+              "ai",
+              "bull"
+            ],
+            "type": "string"
+          },
+          "notes": {
+            "nullable": true,
+            "type": "string"
+          },
+          "sire": {
+            "nullable": true,
+            "type": "string"
+          },
+          "technician": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "animal_id",
+          "inseminated_on",
+          "method"
+        ],
+        "type": "object"
+      },
+      "BudgetUpsert": {
+        "properties": {
+          "category": {
+            "enum": [
+              "feed",
+              "vet",
+              "labour",
+              "transport",
+              "other"
+            ],
+            "type": "string"
+          },
+          "month": {
+            "description": "YYYY-MM or a date in the month",
+            "type": "string"
+          },
+          "planned_cents": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "month",
+          "category",
+          "planned_cents"
+        ],
+        "type": "object"
+      },
+      "SyncMutation": {
+        "properties": {
+          "data": {
+            "additionalProperties": true,
+            "description": "The record's fields (upsert only)",
+            "type": "object"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "op": {
+            "enum": [
+              "upsert",
+              "delete"
+            ],
+            "type": "string"
+          },
+          "table": {
+            "enum": [
+              "animals",
+              "milk_records",
+              "buyers",
+              "milk_sales",
+              "expenses",
+              "heat_events",
+              "inseminations",
+              "pregnancy_checks",
+              "calvings"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "table",
+          "op",
+          "id"
+        ],
+        "type": "object"
+      },
+      "PregnancyCheck": {
+        "properties": {
+          "animal_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "checked_on": {
+            "example": "2026-11-25",
+            "format": "date",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "insemination_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "method": {
+            "enum": [
+              "palpation",
+              "ultrasound",
+              "other",
+              null
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "result": {
+            "enum": [
+              "pregnant",
+              "not_pregnant"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "animal_id",
+          "insemination_id",
+          "checked_on",
+          "result"
+        ],
+        "type": "object"
+      },
+      "FarmCreate": {
+        "properties": {
+          "location": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "Error": {
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "description": "The token returned by POST /auth/verify.",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "description": "Record keeping for smallholder dairy farmers: milk, sales, expenses, budgets and\nreproduction, with offline sync.\n\n**Money** is always an integer number of cents (KES x 100), never a float.\n**Decimals** such as litres are strings, e.g. `\"12.5\"`.\n**Dates** are `YYYY-MM-DD` and \"today\" means Kenya time (UTC+3).\n**Ids** of records created on a phone are generated by the phone (UUID), which makes\nretries safe: sending the same create twice never duplicates it.\n\nSign in with `POST /auth/otp` then `POST /auth/verify`, and send the returned token\nas `Authorization: Bearer <token>`. Everything under `/farms/{farm_id}` also requires\nmembership of that farm (otherwise 404) and a role that allows the action (otherwise 403).\n",
+    "title": "Cheboin Dairy API",
+    "version": "1.0.0"
+  },
+  "openapi": "3.0.3",
+  "paths": {
+    "/auth/otp": {
+      "post": {
+        "description": "At most 3 codes per phone per 10 minutes. Codes expire after 10 minutes.",
+        "operationId": "post_auth_otp",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OtpRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Code sent"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Not a valid Kenyan phone number"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Too many requests"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The SMS could not be sent"
+          }
+        },
+        "summary": "Request a login code by SMS",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/auth/session": {
+      "delete": {
+        "description": "Sign out (invalidates this token)",
+        "operationId": "delete_auth_session",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Signed out"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Sign out (invalidates this token)",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/auth/verify": {
+      "post": {
+        "description": "Creates the account on first login (`new_user` is then true). A code works once and allows 5 wrong guesses. Tokens last 90 days.",
+        "operationId": "post_auth_verify",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            },
+            "description": "Signed in"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The code is wrong, expired or already used"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Too many wrong codes: request a new one"
+          }
+        },
+        "summary": "Exchange a login code for a session token",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/farms": {
+      "get": {
+        "description": "Farms the user belongs to",
+        "operationId": "get_farms",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "farms": {
+                      "items": {
+                        "$ref": "#/components/schemas/Farm"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Farms"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Farms the user belongs to",
+        "tags": [
+          "Farms"
+        ]
+      },
+      "post": {
+        "description": "Create a farm (the creator becomes its owner)",
+        "operationId": "post_farms",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FarmCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "farm": {
+                      "$ref": "#/components/schemas/Farm"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Create a farm (the creator becomes its owner)",
+        "tags": [
+          "Farms"
+        ]
+      }
+    },
+    "/farms/{farm_id}": {
+      "get": {
+        "description": "One farm, with the caller's role",
+        "operationId": "get_farms_farm_id",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "farm_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "farm": {
+                      "$ref": "#/components/schemas/Farm"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The farm"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "One farm, with the caller's role",
+        "tags": [
+          "Farms"
+        ]
+      }
+    },
+    "/farms/{farm_id}/animals": {
+      "get": {
+        "description": "Requires the `view_herd` permission (roles: owner, worker, vet).",
+        "operationId": "get_farms_farm_id_animals",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "farm_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "animals": {
+                      "items": {
+                        "$ref": "#/components/schemas/Animal"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Animals, ordered by tag"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List animals",
+        "tags": [
+          "Herd"
+        ],
+        "x-permission": "view_herd"
+      },
+      "post": {
+        "description": "Tags are unique within a farm. A dam must belong to the same farm.\n\nRequires the `edit_herd` permission (roles: owner, worker).",
+        "operationId": "post_farms_farm_id_animals",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "farm_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnimalCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "animal": {
+                      "$ref": "#/components/schemas/Animal"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Add an animal",
+        "tags": [
+          "Herd"
+        ],
+        "x-permission": "edit_herd"
+      }
+    },
+    "/farms/{farm_id}/animals/{id}": {
+      "delete": {
+        "description": "A soft delete: history is kept and its tag can be reused.\n\nRequires the `delete_animal` permission (roles: owner).",
+        "operationId": "delete_farms_farm_id_animals_id",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "farm_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removed"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Remove an animal",
+        "tags": [
+          "Herd"
+        ],
+        "x-permission": "delete_animal"
+      },
+      "get": {
+        "description": "Requires the `view_herd` permission (roles: owner, worker, vet).",
+        "operationId": "get_farms_farm_id_animals_id",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "farm_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "animal": {
+                      "$ref": "#/components/schemas/Animal"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The animal"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "One animal",
+        "tags": [
+          "Herd"
+        ],
+        "x-permission": "view_herd"
+      },
+      "patch": {
+        "description": "The id cannot be changed.\n\nRequires the `edit_herd` permission (roles: owner, worker).",
+        "operationId": "patch_farms_farm_id_animals_id",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "farm_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnimalUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "animal": {
+                      "$ref": "#/components/schemas/Animal"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Updated"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Edit an animal",
+        "tags": [
+          "Herd"
+        ],
+        "x-permission": "edit_herd"
+      },
+      "put": {
+        "description": "Requires the `edit_herd` permission (roles: owner, worker).",
+        "operationId": "put_farms_farm_id_animals_id",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "farm_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnimalUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "animal": {
+                      "$ref": "#/components/schemas/Animal"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Updated"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Edit an animal (same as PATCH)",
+        "tags": [
+          "Herd"
+        ],
+        "x-permission": "edit_herd"
+      }
+    },
+    "/farms/{farm_id}/budgets": {
+      "get": {
+        "description": "Requires the `view_money` permission (roles: owner).",
+        "operationId": "get_farms_farm_id_budgets",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "farm_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "YYYY-MM or a date in the month. Defaults to this month.",
+            "in": "query",
+            "name": "month",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BudgetReport"
+                }
+              }
+            },
+            "description": "One line per category"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Planned against actual spending for a month",
+        "tags": [
+          "Budgets and reports"
+        ],
+        "x-permission": "view_money"
+      },
+      "put": {
+        "description": "Replaces any earlier amount for the same month and category.\n\nRequires the `manage_money` permission (roles: owner).",
+        "operationId": "put_farms_farm_id_budgets",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "farm_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BudgetUpsert"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "budget": {
+                      "$ref": "#/components/schemas/Budget"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Saved"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Set the planned amount for a category and month",
+        "tags": [
+          "Budgets and reports"
+        ],
+        "x-permission": "manage_money"
+      }
+    },
+    "/farms/{farm_id}/buyers": {
+      "get": {
+        "description": "Requires the `view_money` permission (roles: owner).",
+        "operationId": "get_farms_farm_id_buyers",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "farm_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "buyers": {
+                      "items": {
+                        "$ref": "#/components/schemas/Buyer"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Buyers, ordered by name"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List buyers",
+        "tags": [
+          "Sales"
+        ],
+        "x-permission": "view_money"
+      },
+      "post": {
+        "description": "Requires the `manage_money` permission (roles: owner).",
+        "operationId": "post_farms_farm_id_buyers",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "farm_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BuyerCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "buyer": {
+                      "$ref": "#/components/schemas/Buyer"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Add a buyer (co-op, broker, household...)",
+        "tags": [
+          "Sales"
+        ],
+        "x-permission": "manage_money"
+      }
+    },
+    "/farms/{farm_id}/calvings": {
+      "post": {
+        "description": "Completes the expected-calving reminder, cancels any pending dry-off, marks the cow active again and schedules a ready-to-rebreed reminder.\n\nRequires the `record_reproduction` permission (roles: owner, worker, vet).",
+        "operationId": "post_farms_farm_id_calvings",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "farm_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CalvingCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "calving": {
+                      "$ref": "#/components/schemas/Calving"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Recorded"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Record a calving",
+        "tags": [
+          "Reproduction"
+        ],
+        "x-permission": "record_reproduction"
+      }
+    },
+    "/farms/{farm_id}/expenses": {
+      "get": {
+        "description": "Requires the `view_money` permission (roles: owner).",
+        "operationId": "get_farms_farm_id_expenses",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "farm_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "YYYY-MM-DD. Defaults to the first day of this month.",
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "example": "2026-11-25",
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "description": "YYYY-MM-DD. Defaults to the last day of this month.",
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "example": "2026-11-25",
+              "format": "date",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseList"
+                }
+              }
+            },
+            "description": "Expenses with totals"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Expenses in a date range, with totals by category",
+        "tags": [
+          "Expenses"
+        ],
+        "x-permission": "view_money"
+      },
+      "post": {
+        "description": "Requires the `manage_money` permission (roles: owner).",
+        "operationId": "post_farms_farm_id_expenses",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "farm_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExpenseCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "expense": {
+                      "$ref": "#/components/schemas/Expense"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Recorded"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Record an expense",
+        "tags": [
+          "Expenses"
+        ],
+        "x-permission": "manage_money"
+      }
+    },
+    "/farms/{farm_id}/expenses/{id}": {
+      "delete": {
+        "description": "Requires the `manage_money` permission (roles: owner).",
+        "operationId": "delete_farms_farm_id_expenses_id",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "farm_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Delete an expense",
+        "tags": [
+          "Expenses"
+        ],
+        "x-permission": "manage_money"
+      }
+    },
+    "/farms/{farm_id}/feed-purchases": {
+      "post": {
+        "description": "Same as an expense but always in the `feed` category (any `category` sent is ignored). Use `item`, `quantity` and `unit` for what was bought.\n\nRequires the `manage_money` permission (roles: owner).",
+        "operationId": "post_farms_farm_id_feed_purchases",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "farm_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExpenseCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "expense": {
+                      "$ref": "#/components/schemas/Expense"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Recorded"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Record a feed purchase",
+        "tags": [
+          "Expenses"
+        ],
+        "x-permission": "manage_money"
+      }
+    },
+    "/farms/{farm_id}/heat-events": {
+      "post": {
+        "description": "Requires the `record_reproduction` permission (roles: owner, worker, vet).",
+        "operationId": "post_farms_farm_id_heat_events",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "farm_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HeatEventCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "heat_event": {
+                      "$ref": "#/components/schemas/HeatEvent"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Recorded"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Record a cow in heat",
+        "tags": [
+          "Reproduction"
+        ],
+        "x-permission": "record_reproduction"
+      }
+    },
+    "/farms/{farm_id}/inseminations": {
+      "post": {
+        "description": "Also schedules four reminders: return to heat (+21 days), pregnancy check (+60), dry-off (60 days before calving) and expected calving (+283). `expected_calving_on` is returned.\n\nRequires the `record_reproduction` permission (roles: owner, worker, vet).",
+        "operationId": "post_farms_farm_id_inseminations",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "farm_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InseminationCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "insemination": {
+                      "$ref": "#/components/schemas/Insemination"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Recorded"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Record an insemination",
+        "tags": [
+          "Reproduction"
+        ],
+        "x-permission": "record_reproduction"
+      }
+    },
+    "/farms/{farm_id}/milk": {
+      "get": {
+        "description": "Requires the `view_milk` permission (roles: owner, worker, coop_officer).",
+        "operationId": "get_farms_farm_id_milk",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "farm_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "YYYY-MM-DD. Defaults to today in Kenya.",
+            "in": "query",
+            "name": "date",
+            "required": false,
+            "schema": {
+              "example": "2026-11-25",
+              "format": "date",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MilkDay"
+                }
+              }
+            },
+            "description": "The day's records"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "One day's milk records and total",
+        "tags": [
+          "Milk"
+        ],
+        "x-permission": "view_milk"
+      },
+      "post": {
+        "description": "Per cow (`animal_id` set) or for the whole herd (`animal_id` omitted). Idempotent on `id`.\n\nRequires the `record_milk` permission (roles: owner, worker).",
+        "operationId": "post_farms_farm_id_milk",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "farm_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MilkRecordCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "record": {
+                      "$ref": "#/components/schemas/MilkRecord"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Recorded"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Record milk",
+        "tags": [
+          "Milk"
+        ],
+        "x-permission": "record_milk"
+      }
+    },
+    "/farms/{farm_id}/milk/{id}": {
+      "delete": {
+        "description": "Requires the `delete_milk` permission (roles: owner).",
+        "operationId": "delete_farms_farm_id_milk_id",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "farm_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Delete a milk record",
+        "tags": [
+          "Milk"
+        ],
+        "x-permission": "delete_milk"
+      },
+      "patch": {
+        "description": "Requires the `record_milk` permission (roles: owner, worker).",
+        "operationId": "patch_farms_farm_id_milk_id",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "farm_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MilkRecordUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "record": {
+                      "$ref": "#/components/schemas/MilkRecord"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Updated"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Correct a milk record",
+        "tags": [
+          "Milk"
+        ],
+        "x-permission": "record_milk"
+      }
+    },
+    "/farms/{farm_id}/pregnancy-checks": {
+      "post": {
+        "description": "A positive result completes the check and cancels the return-to-heat watch. A negative result cancels the rest of that insemination's reminders.\n\nRequires the `record_reproduction` permission (roles: owner, worker, vet).",
+        "operationId": "post_farms_farm_id_pregnancy_checks",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "farm_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PregnancyCheckCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "pregnancy_check": {
+                      "$ref": "#/components/schemas/PregnancyCheck"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Recorded"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Record a pregnancy check",
+        "tags": [
+          "Reproduction"
+        ],
+        "x-permission": "record_reproduction"
+      }
+    },
+    "/farms/{farm_id}/reminders": {
+      "get": {
+        "description": "Includes anything overdue. Oldest first.\n\nRequires the `view_reproduction` permission (roles: owner, worker, vet).",
+        "operationId": "get_farms_farm_id_reminders",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "farm_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "YYYY-MM-DD. Defaults to 14 days from today.",
+            "in": "query",
+            "name": "until",
+            "required": false,
+            "schema": {
+              "example": "2026-11-25",
+              "format": "date",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RemindersList"
+                }
+              }
+            },
+            "description": "Reminders"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Pending reminders due by a date",
+        "tags": [
+          "Reproduction"
+        ],
+        "x-permission": "view_reproduction"
+      }
+    },
+    "/farms/{farm_id}/reminders/{id}/complete": {
+      "post": {
+        "description": "Requires the `record_reproduction` permission (roles: owner, worker, vet).",
+        "operationId": "post_farms_farm_id_reminders_id_complete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "farm_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "reminder": {
+                      "$ref": "#/components/schemas/Reminder"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Updated"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Mark a reminder done",
+        "tags": [
+          "Reproduction"
+        ],
+        "x-permission": "record_reproduction"
+      }
+    },
+    "/farms/{farm_id}/reports/monthly": {
+      "get": {
+        "description": "Requires the `view_money` permission (roles: owner).",
+        "operationId": "get_farms_farm_id_reports_monthly",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "farm_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "YYYY-MM or a date in the month. Defaults to this month.",
+            "in": "query",
+            "name": "month",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "report": {
+                      "$ref": "#/components/schemas/MonthlyReport"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The summary"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Monthly summary: litres, income, expenses, profit, feed cost per litre",
+        "tags": [
+          "Budgets and reports"
+        ],
+        "x-permission": "view_money"
+      }
+    },
+    "/farms/{farm_id}/sales": {
+      "get": {
+        "description": "Requires the `view_money` permission (roles: owner).",
+        "operationId": "get_farms_farm_id_sales",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "farm_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "YYYY-MM-DD. Defaults to the first day of this month.",
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "example": "2026-11-25",
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "description": "YYYY-MM-DD. Defaults to the last day of this month.",
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "example": "2026-11-25",
+              "format": "date",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaleList"
+                }
+              }
+            },
+            "description": "Sales with totals"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Milk sales in a date range",
+        "tags": [
+          "Sales"
+        ],
+        "x-permission": "view_money"
+      },
+      "post": {
+        "description": "The server computes `amount_cents` as litres x price. Idempotent on `id`.\n\nRequires the `manage_money` permission (roles: owner).",
+        "operationId": "post_farms_farm_id_sales",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "farm_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaleCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "sale": {
+                      "$ref": "#/components/schemas/Sale"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Recorded"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Record a milk sale",
+        "tags": [
+          "Sales"
+        ],
+        "x-permission": "manage_money"
+      }
+    },
+    "/farms/{farm_id}/sales/{id}": {
+      "delete": {
+        "description": "Requires the `manage_money` permission (roles: owner).",
+        "operationId": "delete_farms_farm_id_sales_id",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "farm_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Delete a sale",
+        "tags": [
+          "Sales"
+        ],
+        "x-permission": "manage_money"
+      }
+    },
+    "/farms/{farm_id}/sales/{id}/payments": {
+      "post": {
+        "description": "Adds to what has been paid so far. Cannot exceed the sale amount.\n\nRequires the `manage_money` permission (roles: owner).",
+        "operationId": "post_farms_farm_id_sales_id_payments",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "farm_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "sale": {
+                      "$ref": "#/components/schemas/Sale"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Updated sale"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Record a payment received for a sale",
+        "tags": [
+          "Sales"
+        ],
+        "x-permission": "manage_money"
+      }
+    },
+    "/farms/{farm_id}/sync/pull": {
+      "get": {
+        "description": "Returns changes oldest first, only for tables the caller's role may see (a co-op officer gets milk records only; money is owner-only). Keep pulling while `has_more` is true, and save the returned `cursor`. See docs/sync-protocol.md.",
+        "operationId": "get_farms_farm_id_sync_pull",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "farm_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start at 0. Use the `cursor` from the previous response.",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "1 to 500. Defaults to 200.",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncPull"
+                }
+              }
+            },
+            "description": "A page of changes"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Changes since a cursor",
+        "tags": [
+          "Sync"
+        ]
+      }
+    },
+    "/farms/{farm_id}/sync/push": {
+      "post": {
+        "description": "At most 200 mutations, in the order they were made. Always HTTP 200: each mutation has its own result. Permissions are checked per mutation.",
+        "operationId": "post_farms_farm_id_sync_push",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "farm_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SyncPushRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncPushResponse"
+                }
+              }
+            },
+            "description": "One result per mutation"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Send changes made offline",
+        "tags": [
+          "Sync"
+        ]
+      }
+    },
+    "/me": {
+      "get": {
+        "description": "The signed-in user and their farms",
+        "operationId": "get_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeResponse"
+                }
+              }
+            },
+            "description": "The user"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "The signed-in user and their farms",
+        "tags": [
+          "Auth"
+        ]
+      },
+      "patch": {
+        "description": "The phone number cannot be changed.",
+        "operationId": "patch_me",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "user": {
+                      "$ref": "#/components/schemas/User"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Updated"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Update name or language",
+        "tags": [
+          "Auth"
+        ]
+      }
+    }
+  },
+  "servers": [
+    {
+      "description": "This server",
+      "url": "/api"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Auth"
+    },
+    {
+      "name": "Farms"
+    },
+    {
+      "name": "Herd"
+    },
+    {
+      "name": "Milk"
+    },
+    {
+      "name": "Sales"
+    },
+    {
+      "name": "Expenses"
+    },
+    {
+      "name": "Budgets and reports"
+    },
+    {
+      "name": "Reproduction"
+    },
+    {
+      "name": "Sync"
+    }
+  ]
+}
