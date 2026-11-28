@@ -1,0 +1,43 @@
+import type { ReactNode } from 'react'
+import { Navigate, Route, Routes } from 'react-router-dom'
+import { useAuth } from './auth/AuthContext'
+import { RequirePermission } from './components/RequirePermission'
+import { AnimalForm } from './pages/AnimalForm'
+import { FarmShell } from './pages/FarmShell'
+import { Herd } from './pages/Herd'
+import { Home } from './pages/Home'
+import { Login } from './pages/Login'
+import { Milk } from './pages/Milk'
+import { Onboarding } from './pages/Onboarding'
+import { Settings } from './pages/Settings'
+
+function RequireSession({ children }: { children: ReactNode }) {
+  const { session } = useAuth()
+  return session ? <>{children}</> : <Navigate to="/login" replace />
+}
+
+export function App() {
+  return (
+    <Routes>
+      <Route path="/login" element={<Login />} />
+      <Route
+        path="/onboarding"
+        element={
+          <RequireSession>
+            <Onboarding />
+          </RequireSession>
+        }
+      />
+
+      <Route element={<FarmShell />}>
+        <Route index element={<Home />} />
+        <Route path="milk" element={<RequirePermission permission="view_milk"><Milk /></RequirePermission>} />
+        <Route path="herd" element={<RequirePermission permission="view_herd"><Herd /></RequirePermission>} />
+        <Route path="herd/new" element={<RequirePermission permission="edit_herd"><AnimalForm /></RequirePermission>} />
+        <Route path="herd/:id" element={<RequirePermission permission="view_herd"><AnimalForm /></RequirePermission>} />
+        <Route path="settings" element={<Settings />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+    </Routes>
+  )
+}
