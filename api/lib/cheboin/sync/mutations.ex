@@ -10,8 +10,8 @@ defmodule Cheboin.Sync.Mutations do
   Rules:
     * Every operation is idempotent, so retrying a push is always safe.
     * A deleted record stays deleted: later edits to it are accepted and ignored.
-    * Animals and milk records can be edited after creation. Sales can only
-      have their paid amount updated. Everything else is create-only.
+    * Animals and milk records can be edited after creation. A sale can be created
+      with a payment, and afterwards only its paid amount can change. Everything else is create-only.
     * `paid_cents` is synced as a value, not an increment, so a retried
       payment can never be counted twice.
   """
@@ -91,7 +91,7 @@ defmodule Cheboin.Sync.Mutations do
 
   defp handle("milk_sales", "upsert", farm_id, id, data) do
     case Repo.get_by(Sales.MilkSale, id: id, farm_id: farm_id) do
-      nil -> to_result(Sales.record_sale(farm_id, Map.put(data, "id", id)))
+      nil -> create_sale(farm_id, id, data)
       %{deleted_at: deleted_at} when not is_nil(deleted_at) -> :ok
       sale -> update_paid(sale, data)
     end
@@ -149,6 +149,27 @@ defmodule Cheboin.Sync.Mutations do
     case Repo.get_by(schema, id: id, farm_id: farm_id) do
       nil -> to_result(insert_fun.())
       _existing -> :ok
+    end
+  end
+
+  # A phone can record a sale and the payment for it before it ever syncs, and the two
+  # edits then travel as one change. The sale and its payment are saved together or not
+  # at all, so a payment can never be lost and a half-saved sale can never exist.
+  defp create_sale(farm_id, id, data) do
+    result =
+      Repo.transaction(fn ->
+        with {:ok, sale} <- Sales.record_sale(farm_id, Map.put(data, "id", id)),
+             :ok <- update_paid(sale, data) do
+          :ok
+        else
+          {:error, reason} -> Repo.rollback(reason)
+        end
+      end)
+
+    case result do
+      {:ok, :ok} -> :ok
+      {:error, %Ecto.Changeset{} = changeset} -> {:error, {:validation, changeset}}
+      {:error, reason} -> {:error, reason}
     end
   end
 
