@@ -64,3 +64,6 @@ config :phoenix, :plug_init_mode, :runtime
 
 # SMS in development: print messages (including login codes) to the console
 config :cheboin, :sms_adapter, Cheboin.Notifications.LogAdapter
+
+# Browser origins allowed to call the API in development (Vite and a common alternative)
+config :cheboin, :cors_origins, ["http://localhost:5173", "http://localhost:3000"]

@@ -119,3 +119,15 @@ if config_env() != :test and System.get_env("AT_API_KEY") do
         else: "https://api.sandbox.africastalking.com"
       )
 end
+
+# Browser origins allowed to call the API, comma separated. Example:
+#   CORS_ORIGINS=https://app.cheboin.example
+# With none set, no cross-origin browser requests are allowed.
+if config_env() != :test and System.get_env("CORS_ORIGINS") do
+  config :cheboin,
+         :cors_origins,
+         "CORS_ORIGINS"
+         |> System.get_env()
+         |> String.split(",", trim: true)
+         |> Enum.map(&String.trim/1)
+end

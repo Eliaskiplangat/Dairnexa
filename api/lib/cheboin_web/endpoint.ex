@@ -49,5 +49,8 @@ defmodule CheboinWeb.Endpoint do
   plug Plug.MethodOverride
   plug Plug.Head
   plug Plug.Session, @session_options
+  # Allow the browser app (see docs/api.md). Must come before the router.
+  plug CheboinWeb.Plugs.Cors
+
   plug CheboinWeb.Router
 end

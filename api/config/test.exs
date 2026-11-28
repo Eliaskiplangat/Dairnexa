@@ -43,3 +43,6 @@ config :cheboin, Cheboin.Notifications.AfricasTalkingAdapter,
   sender_id: nil,
   base_url: "https://api.sandbox.africastalking.com",
   req_options: [plug: {Req.Test, Cheboin.Notifications.AfricasTalkingAdapter}, retry: false]
+
+# Browser origin used by the CORS tests
+config :cheboin, :cors_origins, ["https://app.example.test"]

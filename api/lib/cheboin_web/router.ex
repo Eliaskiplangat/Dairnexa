@@ -13,6 +13,13 @@ defmodule CheboinWeb.Router do
     plug CheboinWeb.Plugs.FarmScope
   end
 
+  # API description and interactive docs. Public, and outside the :api pipeline
+  # because the docs page is HTML.
+  scope "/api", CheboinWeb do
+    get "/openapi.json", OpenApiController, :spec
+    get "/docs", OpenApiController, :docs
+  end
+
   # Public: login
   scope "/api", CheboinWeb do
     pipe_through :api
