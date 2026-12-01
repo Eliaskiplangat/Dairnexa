@@ -3,21 +3,37 @@
  * whole hundredths of a litre so sums never pick up floating point error.
  */
 
-/** Largest single record the server accepts is just under 100 litres. */
-const MAX_HUNDREDTHS = 9999
+/** A single milk record is just under 100 litres; a sale can be a whole day's milk or more. */
+const MAX_MILK_RECORD = 9_999
+const MAX_SALE = 9_999_999
 
 /**
- * Validates what a farmer types for one milk record. Accepts "12", "12.5", "12,5".
- * Returns a normalized string ("12.5"), or null if it is not a sensible amount.
+ * Reads a positive decimal with at most two decimals, up to `maxHundredths`.
+ * Accepts "12", "12.5", "12,5". Returns a normalized string ("12.5") or null.
  */
-export function parseLitres(input: string): string | null {
+function parseDecimal(input: string, maxHundredths: number): string | null {
   const s = input.trim().replace(',', '.')
-  if (!/^(\d{1,2}(\.\d{1,2})?|\.\d{1,2})$/.test(s)) return null
+  if (!/^(\d{1,5}(\.\d{1,2})?|\.\d{1,2})$/.test(s)) return null
 
   const hundredths = toHundredths(s)
-  if (hundredths <= 0 || hundredths > MAX_HUNDREDTHS) return null
+  if (hundredths <= 0 || hundredths > maxHundredths) return null
 
   return fromHundredths(hundredths)
+}
+
+/** Litres for one milk record: 0.01 to 99.99. */
+export function parseLitres(input: string): string | null {
+  return parseDecimal(input, MAX_MILK_RECORD)
+}
+
+/** Litres for one sale: 0.01 to 99,999.99. */
+export function parseSaleLitres(input: string): string | null {
+  return parseDecimal(input, MAX_SALE)
+}
+
+/** A quantity of feed (50 kg, 2.5 bags): 0.01 to 99,999.99. */
+export function parseQuantity(input: string): string | null {
+  return parseDecimal(input, MAX_SALE)
 }
 
 /** "12.5" -> 1250. Reads at most two decimals; more are truncated. */

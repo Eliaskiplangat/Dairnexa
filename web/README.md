@@ -3,9 +3,10 @@
 The farmer's app. Installable on a phone, **works with no internet**, and syncs with the API
 in `../api` whenever there is a connection.
 
-Built so far: sign-in by SMS code, farm setup, **recording milk** (whole herd or per cow),
-the **cow list**, a home screen with today's total and due reminders, settings and sync status.
-English and Kiswahili. Money, reports and breeding screens come next.
+Built so far: sign-in by SMS code, farm setup, **recording milk** (whole herd or per cow), the
+**cow list**, **money** (milk sales with part payments, buyers, expenses including feed
+purchases, and a monthly profit summary), a home screen with today's total and due reminders,
+settings and sync status. English and Kiswahili. Budgets and breeding screens come next.
 
 ## Run it
 
@@ -22,7 +23,8 @@ the SMS code is printed in the Phoenix terminal.
 | Command | What it does |
 |---|---|
 | `npm run dev` | Dev server with live reload |
-| `npm test` | All tests (about 230) |
+| `npm test` | All tests (about 335) |
+| `npm run test:slow` | All tests again, with the database made slow (see below) |
 | `npm run typecheck` | TypeScript check |
 | `npm run build` | Production build into `dist/`, including the service worker |
 | `npm run preview` | Serve the production build locally |
@@ -75,6 +77,42 @@ works anywhere.
 4. Add the screen under `src/pages/`, a route in `src/App.tsx`, strings in `src/i18n/messages.ts`.
 5. If the server's permissions or tables changed: `mix cheboin.openapi` in `api/`, then
    `npm run gen:api` here. `npm test` fails if the app's permission table disagrees with the server.
+
+## Writing tests that do not flake
+
+Screens read the database through live queries, so the screen catches up a moment *after* the
+database changes. A test that checks the screen the instant the database changes passes on a fast
+machine and fails on a slow one. Rules that avoid it:
+
+- Assert on the screen with `await waitFor(() => expect(...))`, or `findBy...` for something that
+  will *appear*. Never check the screen straight after awaiting a database read.
+- `expect(await screen.findByTestId('x')).toHaveTextContent('y')` is a trap: `findBy` returns as
+  soon as the element exists, even if it still shows old text, and the assertion never retries.
+  Use `await waitFor(() => expect(screen.getByTestId('x')).toHaveTextContent('y'))`.
+- To check something has *gone*, first make sure it was there, then `waitFor` its absence.
+- Before choosing from a list that loads (a dropdown of cows), wait for an option to exist.
+
+`npm run test:slow` makes the in-memory database answer after a random delay (up to 12 ms, or set
+`SLOW_DB=30` for more), like a cheap phone. Run it before committing tests: a test that only passes
+when the database is instant has a race in it, and this finds it.
+
+## Money rules
+
+Money screens are for the **owner** only (the server enforces it; the app just hides them).
+
+- **Sales and expenses cannot be edited after saving.** The server only accepts a payment
+  change on an existing sale and nothing at all on an existing expense, so an edit would show a
+  value on the phone that the server never has. To fix a mistake, delete it and enter it again;
+  the screens say so. Milk records and cows *can* be edited.
+- **A payment is sent as the new total paid, not as an increment**, so a retry can never count
+  it twice. A sale and a payment recorded before the first sync travel as one change, which is
+  why the server accepts `paid_cents` on a new sale (see `api/test/cheboin/sync_paid_test.exs`).
+- **A new buyer is saved before the sale that names them**, so the server meets the buyer first.
+- **The monthly summary is worked out on the phone** from its own records (`src/lib/report.ts`),
+  so it works offline. A test builds the same month as the server's own report test and checks
+  the answers match.
+- **A sale's amount** is litres x price in whole cents, rounded half up, exactly as the server
+  does it (`src/lib/sales.ts`), with the server's own examples as test cases.
 
 ## Money and numbers
 

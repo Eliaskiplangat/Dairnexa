@@ -8,6 +8,7 @@ export function Layout() {
   const { t } = useI18n()
   const canSeeMilk = useCan('view_milk')
   const canSeeHerd = useCan('view_herd')
+  const canSeeMoney = useCan('view_money')
 
   return (
     <div className="app">
@@ -35,6 +36,12 @@ export function Layout() {
           <NavLink to="/herd">
             <span aria-hidden="true">🐄</span>
             {t('nav.herd')}
+          </NavLink>
+        )}
+        {canSeeMoney && (
+          <NavLink to="/money">
+            <span aria-hidden="true">💰</span>
+            {t('nav.money')}
           </NavLink>
         )}
         <NavLink to="/settings">

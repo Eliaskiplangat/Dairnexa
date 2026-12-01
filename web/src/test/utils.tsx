@@ -33,13 +33,14 @@ interface Options {
   /** Extra routes, to see where the screen navigates to. */
   extraRoutes?: ReactElement
   db?: FarmDB
+  farmId?: string
 }
 
 /** Renders one screen inside a farm, with a fresh in-memory database. */
 export function renderInFarm(ui: ReactElement, options: Options = {}) {
   counter += 1
   const db = options.db ?? getFarmDb(`ui-test-${counter}`)
-  const farm: FarmSummary = { id: `ui-farm-${counter}`, name: 'Test Farm', location: null, role: options.role ?? 'owner' }
+  const farm: FarmSummary = { id: options.farmId ?? `ui-farm-${counter}`, name: 'Test Farm', location: null, role: options.role ?? 'owner' }
   const route = options.route ?? '/'
 
   const result = render(

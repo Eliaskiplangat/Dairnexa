@@ -133,7 +133,7 @@ describe('when the phone number step fails', () => {
     const { auth, userEvent: u } = setup()
     await u.click(screen.getByRole('button', { name: 'Send code' }))
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Enter a valid Kenyan phone number')
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Enter a valid Kenyan phone number'))
     expect(auth.requestOtp).not.toHaveBeenCalled()
   })
 
@@ -148,7 +148,7 @@ describe('when the phone number step fails', () => {
 
     await enterPhone(u)
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(message)
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(message))
     expect(screen.queryByLabelText('Code from the SMS')).not.toBeInTheDocument()
   })
 })
@@ -162,7 +162,7 @@ describe('when the code step fails', () => {
     await enterPhone(u)
     await enterCode(u)
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('That code is wrong or has expired.')
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('That code is wrong or has expired.'))
     expect(loadSession()).toBeNull()
     expect(screen.queryByText('HOME PAGE')).not.toBeInTheDocument()
   })
@@ -175,7 +175,7 @@ describe('when the code step fails', () => {
     await enterPhone(u)
     await enterCode(u)
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Too many wrong codes. Please send a new code.')
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Too many wrong codes. Please send a new code.'))
   })
 
   it('explains when the connection drops', async () => {
@@ -184,7 +184,7 @@ describe('when the code step fails', () => {
     await enterPhone(u)
     await enterCode(u)
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('No internet connection')
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('No internet connection'))
   })
 
   it('does not call the server with an empty code', async () => {

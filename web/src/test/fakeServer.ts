@@ -49,6 +49,67 @@ export class FakeServer implements SyncApi {
     return next === 'server' ? { ok: false, reason: 'server', status: 500 } : { ok: false, reason: next }
   }
 
+  /**
+   * Sales follow the server's rules (Cheboin.Sync.Mutations): the server works out the
+   * amount itself, a new sale may carry its payment (saved together or not at all), and
+   * an existing sale only ever takes a new paid_cents.
+   */
+  private upsertSale(m: Mutation): PushResult {
+    const bucket = this.bucket('milk_sales')
+    const existing = bucket.get(m.id)
+    const data = m.data ?? {}
+    const ok: PushResult = { table: m.table, id: m.id, status: 'ok' }
+    const invalid = (field: string): PushResult => ({
+      table: m.table,
+      id: m.id,
+      status: 'error',
+      code: 'validation',
+      errors: { [field]: ['is invalid'] },
+    })
+
+    if (existing?.deleted) return ok // deletes win
+
+    if (!existing) {
+      const [whole = '0', fraction = ''] = String(data.litres ?? '0').split('.')
+      const hundredths = BigInt(whole || '0') * 100n + BigInt(fraction.padEnd(2, '0').slice(0, 2))
+      const price = BigInt(Number(data.price_cents ?? 0))
+      const amount = Number((hundredths * price + 50n) / 100n)
+      const paid = typeof data.paid_cents === 'number' ? data.paid_cents : 0
+
+      if (hundredths <= 0n) return invalid('litres')
+      if (paid > amount) return invalid('paid_cents')
+
+      this.cursor += 1
+      bucket.set(m.id, {
+        record: {
+          id: m.id,
+          buyer_id: data.buyer_id ?? null,
+          sold_on: data.sold_on,
+          litres: data.litres,
+          price_cents: Number(data.price_cents),
+          amount_cents: amount,
+          paid_cents: paid,
+          notes: data.notes ?? null,
+          updated_at: 'now',
+        },
+        cursor: this.cursor,
+        deleted: false,
+      })
+      return ok
+    }
+
+    if (typeof data.paid_cents === 'number') {
+      if (data.paid_cents > (existing.record.amount_cents as number)) return invalid('paid_cents')
+      this.cursor += 1
+      bucket.set(m.id, {
+        record: { ...existing.record, paid_cents: data.paid_cents, updated_at: 'now' },
+        cursor: this.cursor,
+        deleted: false,
+      })
+    }
+    return ok
+  }
+
   async push(_farmId: string, mutations: Mutation[]): Promise<ApiResult<{ results: PushResult[] }>> {
     const failure = this.fail()
     if (failure) return failure
@@ -59,6 +120,11 @@ export class FakeServer implements SyncApi {
     for (const m of mutations) {
       if (this.rejectIds.has(m.id)) {
         results.push({ table: m.table, id: m.id, status: 'error', code: 'validation', errors: { litres: ['is invalid'] } })
+        continue
+      }
+
+      if (m.table === 'milk_sales' && m.op === 'upsert') {
+        results.push(this.upsertSale(m))
         continue
       }
 

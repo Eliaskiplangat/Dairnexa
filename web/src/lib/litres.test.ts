@@ -53,3 +53,19 @@ describe('hundredths arithmetic', () => {
     expect(formatLitres('18.50')).toBe('18.5')
   })
 })
+
+describe('larger amounts', () => {
+  it('a sale can be far more than a single milk record', async () => {
+    const { parseSaleLitres, parseQuantity, parseLitres } = await import('./litres')
+    expect(parseLitres('150')).toBeNull()
+    expect(parseSaleLitres('150')).toBe('150')
+    expect(parseSaleLitres('1,250.5')).toBeNull() // a thousands separator is not a decimal
+    expect(parseSaleLitres('1250.5')).toBe('1250.5')
+    expect(parseSaleLitres('99999.99')).toBe('99999.99')
+    expect(parseSaleLitres('100000')).toBeNull()
+    expect(parseSaleLitres('0')).toBeNull()
+    expect(parseQuantity('2.5')).toBe('2.5')
+    expect(parseQuantity('50')).toBe('50')
+    expect(parseQuantity('-1')).toBeNull()
+  })
+})
