@@ -46,3 +46,6 @@ config :dairnexa, Dairnexa.Notifications.AfricasTalkingAdapter,
 
 # Browser origin used by the CORS tests
 config :dairnexa, :cors_origins, ["https://app.example.test"]
+
+# Configure test M-Pesa adapter separately from the Safaricom production adapter
+config :dairnexa, :mpesa_adapter, Dairnexa.Payments.TestAdapter

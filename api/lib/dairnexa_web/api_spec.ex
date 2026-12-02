@@ -248,6 +248,19 @@ defmodule DairnexaWeb.ApiSpec do
         body: ref("PaymentCreate"),
         ok: {200, "Updated sale", object(sale: ref("Sale"))}
       ),
+      op(:post, "/farms/{farm_id}/sales/{id}/mpesa",
+        tag: "Sales",
+        permission: :manage_money,
+        summary: "Start an M-Pesa STK Push for a sale",
+        body: ref("MpesaInitiate"),
+        ok: {200, "STK Push started", object(transaction: ref("MpesaTransaction"))}
+      ),
+      op(:get, "/farms/{farm_id}/sales/{id}/mpesa/{checkout_request_id}",
+        tag: "Sales",
+        permission: :manage_money,
+        summary: "Check M-Pesa STK Push status",
+        ok: {200, "Transaction status", object(transaction: ref("MpesaTransaction"))}
+      ),
       op(:delete, "/farms/{farm_id}/sales/{id}",
         tag: "Sales",
         permission: :manage_money,
@@ -379,6 +392,14 @@ defmodule DairnexaWeb.ApiSpec do
           "At most 200 mutations, in the order they were made. Always HTTP 200: each mutation has its own result. Permissions are checked per mutation.",
         body: ref("SyncPushRequest"),
         ok: {200, "One result per mutation", ref("SyncPushResponse")}
+      ),
+      op(:post, "/payments/mpesa/callback",
+        tag: "Sales",
+        public: true,
+        summary: "Safaricom M-Pesa STK callback",
+        description: "Public callback from Daraja. It is idempotent and acknowledges every callback.",
+        body: nil,
+        ok: {200, "Callback accepted", object(result_code: integer(), result_desc: string())}
       )
     ]
   end
@@ -962,7 +983,33 @@ defmodule DairnexaWeb.ApiSpec do
          ],
          [:table, :id, :status]
        )},
-      {"SyncPushResponse", object([results: array(ref("SyncResult"))], [:results])}
+      {"SyncPushResponse", object([results: array(ref("SyncResult"))], [:results])},
+
+      # M-Pesa
+      {"MpesaInitiate",
+       object(
+         [
+           phone: string(),
+           amount_cents: cents("Amount to collect in cents")
+         ],
+         [:phone, :amount_cents]
+       )},
+      {"MpesaTransaction",
+       object(
+         [
+           id: uuid(),
+           sale_id: uuid(),
+           phone: string(),
+           amount_cents: cents("Requested amount"),
+           merchant_request_id: nullable(string()),
+           checkout_request_id: string(),
+           receipt: nullable(string()),
+           status: enum(~w(pending success failed)),
+           result_code: nullable(integer()),
+           result_desc: nullable(string())
+         ],
+         [:id, :sale_id, :phone, :amount_cents, :checkout_request_id, :status]
+       )}
     ]
   end
 

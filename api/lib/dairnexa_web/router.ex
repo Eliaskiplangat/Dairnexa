@@ -24,6 +24,7 @@ defmodule DairnexaWeb.Router do
   scope "/api", DairnexaWeb do
     pipe_through :api
 
+    post "/payments/mpesa/callback", PaymentController, :callback
     post "/auth/otp", AuthController, :request_otp
     post "/auth/verify", AuthController, :verify_otp
   end
@@ -62,6 +63,8 @@ defmodule DairnexaWeb.Router do
     get "/sales", SaleController, :index
     post "/sales", SaleController, :create
     post "/sales/:id/payments", SaleController, :pay
+    post "/sales/:id/mpesa", PaymentController, :initiate
+    get "/sales/:id/mpesa/:checkout_request_id", PaymentController, :status
     delete "/sales/:id", SaleController, :delete
 
     get "/expenses", ExpenseController, :index

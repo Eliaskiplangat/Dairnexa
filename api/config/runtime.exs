@@ -131,3 +131,19 @@ if config_env() != :test and System.get_env("CORS_ORIGINS") do
          |> String.split(",", trim: true)
          |> Enum.map(&String.trim/1)
 end
+
+if config_env() != :test and System.get_env("MPESA_CONSUMER_KEY") do
+  config :dairnexa, Dairnexa.Payments.Safaricom,
+    consumer_key: System.fetch_env!("MPESA_CONSUMER_KEY"),
+    consumer_secret: System.fetch_env!("MPESA_CONSUMER_SECRET"),
+    shortcode: System.fetch_env!("MPESA_SHORTCODE"),
+    passkey: System.fetch_env!("MPESA_PASSKEY"),
+    callback_url: System.fetch_env!("MPESA_CALLBACK_URL"),
+    base_url:
+      if(System.get_env("MPESA_ENV") == "production",
+        do: "https://api.safaricom.co.ke",
+        else: "https://sandbox.safaricom.co.ke"
+      )
+
+  config :dairnexa, :mpesa_adapter, Dairnexa.Payments.Safaricom
+end

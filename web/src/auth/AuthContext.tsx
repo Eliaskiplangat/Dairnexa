@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { createApiClient } from '../api/client'
 import { createAuthApi, type AuthApi } from '../api/authApi'
 import { createSyncApi } from '../api/syncApi'
+import { createPaymentsApi, type PaymentsApi } from '../api/paymentsApi'
 import { createBudgetApi, type BudgetApi } from '../api/budgetApi'
 import type { Role } from '../lib/permissions'
 import type { SyncApi } from '../sync/types'
@@ -12,6 +13,7 @@ export interface Services {
   auth: AuthApi
   sync: SyncApi
   budget?: BudgetApi
+  payments?: PaymentsApi
 }
 
 interface AuthValue {
@@ -29,7 +31,7 @@ const AuthContext = createContext<AuthValue | null>(null)
 
 function defaultServices(getToken: () => string | null): Services {
   const client = createApiClient({ getToken })
-  return { auth: createAuthApi(client), sync: createSyncApi(client), budget: createBudgetApi(client) }
+  return { auth: createAuthApi(client), sync: createSyncApi(client), budget: createBudgetApi(client), payments: createPaymentsApi(client) }
 }
 
 interface Props {
@@ -116,6 +118,10 @@ export function AuthProvider({ children, services: provided, initialSession }: P
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+}
+
+export function useOptionalAuth(): AuthValue | null {
+  return useContext(AuthContext)
 }
 
 export function useAuth(): AuthValue {
