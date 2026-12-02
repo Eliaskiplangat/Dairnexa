@@ -3,14 +3,14 @@
 ## The contract
 
 `docs/openapi.json` describes every endpoint, request body and response. It is generated
-from `api/lib/cheboin_web/api_spec.ex`. Two tests keep it honest:
+from `api/lib/dairnexa_web/api_spec.ex`. Two tests keep it honest:
 
 - adding a route without describing it in the spec fails the build
 - changing the spec without regenerating `docs/openapi.json` fails the build
 
 After changing the API, run this from `api/` and commit the result:
 
-    mix cheboin.openapi
+    mix dairnexa.openapi
 
 While the server runs, the same document is at `GET /api/openapi.json` and an interactive
 version (Swagger UI, needs internet) is at http://localhost:4000/api/docs.
@@ -39,7 +39,7 @@ The browser app may only call the API from origins listed in the allow-list.
 |---|---|
 | Development | `config/dev.exs`: `http://localhost:5173` (Vite) and `http://localhost:3000` |
 | Tests | `config/test.exs` |
-| Production | `CORS_ORIGINS` environment variable, comma separated, e.g. `https://app.cheboin.example` |
+| Production | `CORS_ORIGINS` environment variable, comma separated, e.g. `https://app.dairnexa.example` |
 
 Any other origin gets no CORS headers, so the browser refuses the response. Authentication
 is a bearer token (not a cookie), so there is no cross-site cookie risk.

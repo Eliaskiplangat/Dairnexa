@@ -1,4 +1,4 @@
-defmodule Cheboin.Repo.Migrations.CreateMilkRecords do
+defmodule Dairnexa.Repo.Migrations.CreateMilkRecords do
   use Ecto.Migration
 
   def change do

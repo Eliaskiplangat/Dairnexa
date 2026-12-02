@@ -1,5 +1,5 @@
-defmodule Cheboin.Fixtures do
-  alias Cheboin.{Accounts, Herd}
+defmodule Dairnexa.Fixtures do
+  alias Dairnexa.{Accounts, Herd}
 
   def unique_phone do
     n = System.unique_integer([:positive]) |> rem(1_000_000) |> Integer.to_string()

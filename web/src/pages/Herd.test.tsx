@@ -75,7 +75,7 @@ describe('adding a cow', () => {
 
     await user.click(screen.getByRole('button', { name: 'Save' }))
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Please enter the tag or number.')
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Please enter the tag or number.'))
     expect(await db.animals.count()).toBe(0)
   })
 
@@ -87,7 +87,7 @@ describe('adding a cow', () => {
     await user.type(await screen.findByLabelText('Tag or number'), '  a001 ')
     await user.click(screen.getByRole('button', { name: 'Save' }))
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Another cow already has this tag.')
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Another cow already has this tag.'))
     expect(await db.animals.count()).toBe(1)
   })
 
@@ -164,7 +164,7 @@ describe('changing a cow', () => {
     await user.type(tag, 'B002')
     await user.click(screen.getByRole('button', { name: 'Save' }))
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Another cow already has this tag.')
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Another cow already has this tag.'))
     expect((await db.animals.get('c-1'))!.tag).toBe('A001')
   })
 

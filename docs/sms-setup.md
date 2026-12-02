@@ -1,6 +1,6 @@
 # SMS setup
 
-Cheboin Dairy sends two kinds of SMS: login codes, and a daily reminder digest
+Dairnexa sends two kinds of SMS: login codes, and a daily reminder digest
 (8:00 Kenya time) to each farm's owners.
 
 ## Development
@@ -11,7 +11,7 @@ Try the reminder digest:
 
 1. Record an insemination dated 21 days ago (`POST /api/farms/:id/inseminations`).
    Its "check for heat" reminder is then due today.
-2. Run `mix cheboin.dispatch_reminders` and read the text in the console.
+2. Run `mix dairnexa.dispatch_reminders` and read the text in the console.
 
 ## Africa's Talking
 
@@ -34,7 +34,7 @@ Try the reminder digest:
 
 Before launch:
 
-- Have a Swahili speaker review the wording in `lib/cheboin/notifications/reminder_digest.ex`.
+- Reminder SMS is English-only; review the wording in `lib/dairnexa/notifications/reminder_digest.ex` before launch.
 - Top up the Africa's Talking balance and set a low-balance alert.
 - Check the delivery log: `select status, count(*) from sms_deliveries group by 1;`
 

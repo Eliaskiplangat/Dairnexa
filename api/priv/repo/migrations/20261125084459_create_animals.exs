@@ -1,4 +1,4 @@
-defmodule Cheboin.Repo.Migrations.CreateAnimals do
+defmodule Dairnexa.Repo.Migrations.CreateAnimals do
   use Ecto.Migration
 
   def change do

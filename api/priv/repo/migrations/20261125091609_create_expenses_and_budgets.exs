@@ -1,4 +1,4 @@
-defmodule Cheboin.Repo.Migrations.CreateExpensesAndBudgets do
+defmodule Dairnexa.Repo.Migrations.CreateExpensesAndBudgets do
   use Ecto.Migration
 
   def change do

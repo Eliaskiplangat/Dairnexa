@@ -29,7 +29,7 @@ describe('recording milk for the whole herd', () => {
     await user.type(screen.getByLabelText('Litres'), '12.5')
     await user.click(screen.getByRole('button', { name: 'Save' }))
 
-    expect(await screen.findByRole('status')).toHaveTextContent('Saved: 12.5 L')
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Saved: 12.5 L'))
 
     const records = await db.milk_records.toArray()
     expect(records).toHaveLength(1)
@@ -39,7 +39,7 @@ describe('recording milk for the whole herd', () => {
     expect(queued).toHaveLength(1)
     expect(queued[0]).toMatchObject({ table: 'milk_records', op: 'upsert', kind: 'create' })
 
-    expect(await screen.findByTestId('day-total')).toHaveTextContent('Total: 12.5 L')
+    await waitFor(() => expect(screen.getByTestId('day-total')).toHaveTextContent('Total: 12.5 L'))
   })
 
   it('clears the field ready for the next entry', async () => {
@@ -85,7 +85,7 @@ describe('recording milk for the whole herd', () => {
     if (value) await user.type(screen.getByLabelText('Litres'), value)
     await user.click(screen.getByRole('button', { name: 'Save' }))
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Enter litres between 0.01 and 99.99.')
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Enter litres between 0.01 and 99.99.'))
     expect(await db.milk_records.count()).toBe(0)
     expect(await db.outbox.count()).toBe(0)
   })
@@ -117,18 +117,16 @@ describe('recording milk for one cow', () => {
     const view = renderInFarm(<Milk />)
     await view.db.animals.bulkPut([cow('c-1', 'A001', 'Chepkoech'), cow('c-2', 'A002', 'Jepkorir')])
     await user.click(screen.getByLabelText('One cow'))
-
-    const select = (await screen.findByLabelText('Cow')) as HTMLSelectElement
-    // placeholder + 2 cows: don't continue until the live query has filled the list
-    await waitFor(() => expect(select.options).toHaveLength(3))
-
-    return { user, select, ...view }
+    // The dropdown appears at once but fills in a moment later, when the database answers.
+    // Wait for the cows themselves, or a slower machine picks from an empty list.
+    await screen.findByRole('option', { name: 'A002 Jepkorir' })
+    return { user, ...view }
   }
 
   it('saves against the chosen cow', async () => {
-    const { user, select, db } = await withCows()
+    const { user, db } = await withCows()
 
-    await user.selectOptions(select, 'c-1')
+    await user.selectOptions(await screen.findByLabelText('Cow'), 'c-1')
     await user.type(screen.getByLabelText('Litres'), '9')
     await user.click(screen.getByRole('button', { name: 'Save' }))
 
@@ -137,8 +135,9 @@ describe('recording milk for one cow', () => {
   })
 
   it('moves on to the next cow after each save', async () => {
-    const { user, select } = await withCows()
+    const { user } = await withCows()
 
+    const select = await screen.findByLabelText('Cow')
     await user.selectOptions(select, 'c-1')
     await user.type(screen.getByLabelText('Litres'), '9')
     await user.click(screen.getByRole('button', { name: 'Save' }))
@@ -149,17 +148,18 @@ describe('recording milk for one cow', () => {
   it('makes the person choose a cow', async () => {
     const { user, db } = await withCows()
 
+    await screen.findByLabelText('Cow')
     await user.type(screen.getByLabelText('Litres'), '9')
     await user.click(screen.getByRole('button', { name: 'Save' }))
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Please choose a cow.')
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Please choose a cow.'))
     expect(await db.milk_records.count()).toBe(0)
   })
 
   it('names the cow in the day list', async () => {
-    const { user, select } = await withCows()
+    const { user } = await withCows()
 
-    await user.selectOptions(select, 'c-2')
+    await user.selectOptions(await screen.findByLabelText('Cow'), 'c-2')
     await user.type(screen.getByLabelText('Litres'), '7')
     await user.click(screen.getByRole('button', { name: 'Save' }))
 
@@ -175,6 +175,7 @@ describe('recording milk for one cow', () => {
     expect(await screen.findByText('Add your cows first on the Cows page.')).toBeInTheDocument()
   })
 })
+
 describe('correcting and deleting', () => {
   async function withRecord(role: 'owner' | 'worker' = 'owner') {
     const user = userEvent.setup()
@@ -203,7 +204,7 @@ describe('correcting and deleting', () => {
 
     await waitFor(async () => expect((await db.milk_records.get('m-1'))!.litres).toBe('14'))
     expect(await db.outbox.toArray()).toEqual([expect.objectContaining({ id: 'm-1', kind: 'update' })])
-    expect(await screen.findByTestId('day-total')).toHaveTextContent('Total: 14 L')
+    await waitFor(() => expect(screen.getByTestId('day-total')).toHaveTextContent('Total: 14 L'))
   })
 
   it('rejects an invalid correction', async () => {
@@ -253,14 +254,8 @@ describe('who can record', () => {
     const view = renderInFarm(<Milk />, { role: 'coop_officer' })
     await view.db.milk_records.put({ id: 'm-1', animal_id: null, recorded_on: todayEAT(), session: 'morning', litres: '10.00', notes: null })
 
-    expect(await screen.findByTestId('day-total')).toHaveTextContent('Total: 10 L')
+    await waitFor(() => expect(screen.getByTestId('day-total')).toHaveTextContent('Total: 10 L'))
     expect(screen.queryByLabelText('Litres')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument()
-  })
-
-  it('speaks Swahili when asked', async () => {
-    renderInFarm(<Milk />, { language: 'sw' })
-    expect(screen.getByRole('heading', { name: 'Rekodi maziwa' })).toBeInTheDocument()
-    expect(screen.getByLabelText('Lita')).toBeInTheDocument()
   })
 })

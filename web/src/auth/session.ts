@@ -13,7 +13,7 @@ export interface UserSummary {
   id: string
   phone: string
   name: string | null
-  language: 'en' | 'sw'
+  language: 'en'
 }
 
 export interface Session {
@@ -24,13 +24,14 @@ export interface Session {
   farmId: string | null
 }
 
-const KEY = 'cheboin.session'
+const KEY = 'dairnexa.session'
 
 export function loadSession(): Session | null {
   try {
     const raw = localStorage.getItem(KEY)
     if (!raw) return null
     const parsed = JSON.parse(raw) as Session
+    if (parsed?.user) parsed.user.language = 'en'
     return parsed?.token && parsed.user ? parsed : null
   } catch {
     return null

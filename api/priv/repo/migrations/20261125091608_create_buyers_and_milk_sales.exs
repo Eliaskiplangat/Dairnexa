@@ -1,4 +1,4 @@
-defmodule Cheboin.Repo.Migrations.CreateBuyersAndMilkSales do
+defmodule Dairnexa.Repo.Migrations.CreateBuyersAndMilkSales do
   use Ecto.Migration
 
   def change do

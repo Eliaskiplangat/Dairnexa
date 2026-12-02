@@ -64,7 +64,7 @@ export function Login() {
     }
 
     const { token, user } = result.data
-    signIn({ token, user: { id: user.id, phone: user.phone, name: user.name ?? null, language: user.language }, farms: [], farmId: null })
+    signIn({ token, user: { id: user.id, phone: user.phone, name: user.name ?? null, language: 'en' }, farms: [], farmId: null })
 
     // Find out which farms this person belongs to before deciding where to go,
     // so someone who already has a farm never sees the setup screen.

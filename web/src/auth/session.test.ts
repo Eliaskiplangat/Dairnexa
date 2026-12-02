@@ -26,9 +26,9 @@ describe('session storage', () => {
   })
 
   it('treats corrupt data as signed out instead of crashing', () => {
-    localStorage.setItem('cheboin.session', '{not json')
+    localStorage.setItem('dairnexa.session', '{not json')
     expect(loadSession()).toBeNull()
-    localStorage.setItem('cheboin.session', '{"foo":1}')
+    localStorage.setItem('dairnexa.session', '{"foo":1}')
     expect(loadSession()).toBeNull()
   })
 })

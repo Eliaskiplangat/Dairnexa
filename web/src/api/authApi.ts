@@ -10,7 +10,7 @@ export function createAuthApi(client: ApiClient) {
 
     me: () => call(() => client.GET('/me')),
 
-    updateProfile: (profile: { name?: string; language?: 'en' | 'sw' }) =>
+    updateProfile: (profile: { name?: string; language?: 'en' }) =>
       call(() => client.PATCH('/me', { body: profile })),
 
     createFarm: (name: string, location?: string) =>

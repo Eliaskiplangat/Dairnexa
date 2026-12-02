@@ -1,9 +1,9 @@
-defmodule Cheboin.MixProject do
+defmodule Dairnexa.MixProject do
   use Mix.Project
 
   def project do
     [
-      app: :cheboin,
+      app: :dairnexa,
       version: "0.1.0",
       elixir: "~> 1.17",
       elixirc_paths: elixirc_paths(Mix.env()),
@@ -19,7 +19,7 @@ defmodule Cheboin.MixProject do
   # Type `mix help compile.app` for more information.
   def application do
     [
-      mod: {Cheboin.Application, []},
+      mod: {Dairnexa.Application, []},
       extra_applications: [:logger, :runtime_tools]
     ]
   end

@@ -16,7 +16,7 @@ const fail = (reason: 'offline' | 'unauthorized' | 'validation' | 'rate_limited'
   reason === 'offline' ? { ok: false, reason } : { ok: false, reason, ...extra }
 
 const user = { id: 'u-1', phone: '+254712345678', name: 'Elias', language: 'en' as const }
-const farm = { id: 'f-1', name: 'Ruto Dairy', location: 'Cheboin', role: 'owner' as const }
+const farm = { id: 'f-1', name: 'Ruto Dairy', location: 'Dairnexa', role: 'owner' as const }
 
 function setup(overrides: Partial<Record<keyof AuthApi, unknown>> = {}) {
   const auth = {
@@ -32,7 +32,7 @@ function setup(overrides: Partial<Record<keyof AuthApi, unknown>> = {}) {
   const services: Services = { auth, sync: {} as Services['sync'] }
 
   render(
-    <I18nProvider initial="en">
+    <I18nProvider>
       <AuthProvider services={services} initialSession={null}>
         <MemoryRouter initialEntries={['/login']}>
           <Routes>
@@ -133,7 +133,7 @@ describe('when the phone number step fails', () => {
     const { auth, userEvent: u } = setup()
     await u.click(screen.getByRole('button', { name: 'Send code' }))
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Enter a valid Kenyan phone number')
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Enter a valid Kenyan phone number'))
     expect(auth.requestOtp).not.toHaveBeenCalled()
   })
 
@@ -148,7 +148,7 @@ describe('when the phone number step fails', () => {
 
     await enterPhone(u)
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(message)
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(message))
     expect(screen.queryByLabelText('Code from the SMS')).not.toBeInTheDocument()
   })
 })
@@ -162,7 +162,7 @@ describe('when the code step fails', () => {
     await enterPhone(u)
     await enterCode(u)
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('That code is wrong or has expired.')
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('That code is wrong or has expired.'))
     expect(loadSession()).toBeNull()
     expect(screen.queryByText('HOME PAGE')).not.toBeInTheDocument()
   })
@@ -175,7 +175,7 @@ describe('when the code step fails', () => {
     await enterPhone(u)
     await enterCode(u)
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Too many wrong codes. Please send a new code.')
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Too many wrong codes. Please send a new code.'))
   })
 
   it('explains when the connection drops', async () => {
@@ -184,7 +184,7 @@ describe('when the code step fails', () => {
     await enterPhone(u)
     await enterCode(u)
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('No internet connection')
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('No internet connection'))
   })
 
   it('does not call the server with an empty code', async () => {

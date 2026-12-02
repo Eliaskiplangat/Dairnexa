@@ -610,7 +610,7 @@ export interface paths {
         options?: never;
         head?: never;
         /**
-         * Update name or language
+         * Update name
          * @description The phone number cannot be changed.
          */
         patch: operations["patch_me"];
@@ -640,8 +640,6 @@ export interface components {
             role: "owner" | "worker" | "vet" | "coop_officer";
         };
         ProfileUpdate: {
-            /** @enum {string} */
-            language?: "en" | "sw";
             name?: string;
         };
         ExpenseCreate: {
@@ -975,7 +973,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             /** @enum {string} */
-            language: "en" | "sw";
+            language: "en";
             name?: string | null;
             phone: string;
         };

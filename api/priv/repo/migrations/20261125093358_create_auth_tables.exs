@@ -1,4 +1,4 @@
-defmodule Cheboin.Repo.Migrations.CreateAuthTables do
+defmodule Dairnexa.Repo.Migrations.CreateAuthTables do
   use Ecto.Migration
 
   def change do

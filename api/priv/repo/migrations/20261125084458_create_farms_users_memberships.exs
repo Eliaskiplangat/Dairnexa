@@ -1,4 +1,4 @@
-defmodule Cheboin.Repo.Migrations.CreateFarmsUsersMemberships do
+defmodule Dairnexa.Repo.Migrations.CreateFarmsUsersMemberships do
   use Ecto.Migration
 
   def change do
