@@ -530,6 +530,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/farms/{farm_id}/sales/{id}/mpesa": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start an M-Pesa STK Push for a sale
+         * @description Requires the `manage_money` permission (roles: owner).
+         */
+        post: operations["post_farms_farm_id_sales_id_mpesa"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/farms/{farm_id}/sales/{id}/mpesa/{checkout_request_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Check M-Pesa STK Push status
+         * @description Requires the `manage_money` permission (roles: owner).
+         */
+        get: operations["get_farms_farm_id_sales_id_mpesa_checkout_request_id"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/farms/{farm_id}/sales/{id}/payments": {
         parameters: {
             query?: never;
@@ -614,6 +654,26 @@ export interface paths {
          * @description The phone number cannot be changed.
          */
         patch: operations["patch_me"];
+        trace?: never;
+    };
+    "/payments/mpesa/callback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Safaricom M-Pesa STK callback
+         * @description Public callback from Daraja. It is idempotent and acknowledges every callback.
+         */
+        post: operations["post_payments_mpesa_callback"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
 }
@@ -949,6 +1009,27 @@ export interface components {
             recorded_on?: string;
             /** @enum {string} */
             session?: "morning" | "midday" | "evening";
+        };
+        MpesaInitiate: {
+            /** @description Amount to collect in cents, in cents (KES x 100) */
+            amount_cents: number;
+            phone: string;
+        };
+        MpesaTransaction: {
+            /** @description Requested amount, in cents (KES x 100) */
+            amount_cents: number;
+            checkout_request_id: string;
+            /** Format: uuid */
+            id: string;
+            merchant_request_id?: string | null;
+            phone: string;
+            receipt?: string | null;
+            result_code?: number | null;
+            result_desc?: string | null;
+            /** Format: uuid */
+            sale_id: string;
+            /** @enum {string} */
+            status: "pending" | "success" | "failed";
         };
         AnimalCreate: {
             breed?: string | null;
@@ -2286,6 +2367,68 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
+    post_farms_farm_id_sales_id_mpesa: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                farm_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MpesaInitiate"];
+            };
+        };
+        responses: {
+            /** @description STK Push started */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        transaction?: components["schemas"]["MpesaTransaction"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    get_farms_farm_id_sales_id_mpesa_checkout_request_id: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                farm_id: string;
+                id: string;
+                checkout_request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Transaction status */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        transaction?: components["schemas"]["MpesaTransaction"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
     post_farms_farm_id_sales_id_payments: {
         parameters: {
             query?: never;
@@ -2425,6 +2568,29 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             422: components["responses"]["ValidationError"];
+        };
+    };
+    post_payments_mpesa_callback: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Callback accepted */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        result_code?: number;
+                        result_desc?: string;
+                    };
+                };
+            };
         };
     };
 }

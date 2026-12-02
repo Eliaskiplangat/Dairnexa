@@ -62,7 +62,7 @@ works anywhere.
       auth/       session storage and sign-in state
       db/         records, the Dexie schema, and the outbox repository
       sync/       engine (what), controller (when), shared types
-      i18n/       English and Kiswahili strings (the compiler checks both are complete)
+      i18n/       English-only strings
       lib/        money, litres, dates (Kenya time), permissions: small and well tested
       pages/      one file per screen
       components/ layout, sync badge, permission gate
@@ -128,6 +128,6 @@ from one domain, or build with `VITE_API_URL=https://api.example.com/api npm run
 
 ## Before real farmers use it
 
-- Have a Kiswahili speaker (ideally a farmer) review `src/i18n/messages.ts`.
+- Review final English wording and labels with farmers before launch.
 - Try it on a cheap Android phone on a slow connection, in a bright place.
 - Install it (browser menu, "Add to Home screen") and test with airplane mode on.

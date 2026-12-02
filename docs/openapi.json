@@ -903,6 +903,77 @@
         },
         "type": "object"
       },
+      "MpesaInitiate": {
+        "properties": {
+          "amount_cents": {
+            "description": "Amount to collect in cents, in cents (KES x 100)",
+            "type": "integer"
+          },
+          "phone": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "phone",
+          "amount_cents"
+        ],
+        "type": "object"
+      },
+      "MpesaTransaction": {
+        "properties": {
+          "amount_cents": {
+            "description": "Requested amount, in cents (KES x 100)",
+            "type": "integer"
+          },
+          "checkout_request_id": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "merchant_request_id": {
+            "nullable": true,
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "receipt": {
+            "nullable": true,
+            "type": "string"
+          },
+          "result_code": {
+            "nullable": true,
+            "type": "integer"
+          },
+          "result_desc": {
+            "nullable": true,
+            "type": "string"
+          },
+          "sale_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "success",
+              "failed"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "sale_id",
+          "phone",
+          "amount_cents",
+          "checkout_request_id",
+          "status"
+        ],
+        "type": "object"
+      },
       "AnimalCreate": {
         "properties": {
           "breed": {
@@ -3670,6 +3741,152 @@
         "x-permission": "manage_money"
       }
     },
+    "/farms/{farm_id}/sales/{id}/mpesa": {
+      "post": {
+        "description": "Requires the `manage_money` permission (roles: owner).",
+        "operationId": "post_farms_farm_id_sales_id_mpesa",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "farm_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MpesaInitiate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "transaction": {
+                      "$ref": "#/components/schemas/MpesaTransaction"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "STK Push started"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Start an M-Pesa STK Push for a sale",
+        "tags": [
+          "Sales"
+        ],
+        "x-permission": "manage_money"
+      }
+    },
+    "/farms/{farm_id}/sales/{id}/mpesa/{checkout_request_id}": {
+      "get": {
+        "description": "Requires the `manage_money` permission (roles: owner).",
+        "operationId": "get_farms_farm_id_sales_id_mpesa_checkout_request_id",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "farm_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "checkout_request_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "transaction": {
+                      "$ref": "#/components/schemas/MpesaTransaction"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Transaction status"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Check M-Pesa STK Push status",
+        "tags": [
+          "Sales"
+        ],
+        "x-permission": "manage_money"
+      }
+    },
     "/farms/{farm_id}/sales/{id}/payments": {
       "post": {
         "description": "Adds to what has been paid so far. Cannot exceed the sale amount.\n\nRequires the `manage_money` permission (roles: owner).",
@@ -3942,6 +4159,37 @@
         "summary": "Update name",
         "tags": [
           "Auth"
+        ]
+      }
+    },
+    "/payments/mpesa/callback": {
+      "post": {
+        "description": "Public callback from Daraja. It is idempotent and acknowledges every callback.",
+        "operationId": "post_payments_mpesa_callback",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "result_code": {
+                      "type": "integer"
+                    },
+                    "result_desc": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Callback accepted"
+          }
+        },
+        "summary": "Safaricom M-Pesa STK callback",
+        "tags": [
+          "Sales"
         ]
       }
     }
