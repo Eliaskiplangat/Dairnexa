@@ -282,19 +282,6 @@ export const en = {
   'breeding.saved': 'Breeding event saved.',
   'breeding.recent': 'Recent events',
   'breeding.empty': 'No breeding events yet.',
-
-  'mpesa.title': 'Pay by M-Pesa',
-  'mpesa.phone': 'M-Pesa phone number',
-  'mpesa.payWithMpesa': 'Send M-Pesa prompt',
-  'mpesa.phoneRequired': 'Enter the M-Pesa phone number.',
-  'mpesa.invalidAmount': 'Enter a valid payment amount.',
-  'mpesa.overpay': 'That amount is more than the balance.',
-  'mpesa.unavailable': 'M-Pesa payments are unavailable.',
-  'mpesa.starting': 'Sending the M-Pesa prompt…',
-  'mpesa.pending': 'Check the phone and enter the M-Pesa PIN.',
-  'mpesa.success': 'M-Pesa payment received.',
-  'mpesa.failed': 'M-Pesa payment was not completed.',
-  'mpesa.timeout': 'Payment status is still pending. Check again later.',
 } as const
 
 export type MessageKey = keyof typeof en

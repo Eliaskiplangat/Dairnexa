@@ -83,17 +83,13 @@ defmodule DairnexaWeb.ApiSpecTest do
     assert length(ids) == length(Enum.uniq(ids))
   end
 
-  test "only login and M-Pesa callback routes are public" do
+  test "only the two login routes are public" do
     public =
       for {method, path, op} <- spec_operations(spec()),
           not Map.has_key?(op, "security"),
           do: {method, path}
 
-    assert Enum.sort(public) == [
-             {"post", "/auth/otp"},
-             {"post", "/auth/verify"},
-             {"post", "/payments/mpesa/callback"}
-           ]
+    assert Enum.sort(public) == [{"post", "/auth/otp"}, {"post", "/auth/verify"}]
   end
 
   test "every permission named in the spec is a real permission" do

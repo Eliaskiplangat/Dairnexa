@@ -10,7 +10,6 @@ import { formatDay } from '../lib/dates'
 import { formatLitres } from '../lib/litres'
 import { formatKes, parseKes } from '../lib/money'
 import { balanceCents, paymentStatus } from '../lib/sales'
-import { useOptionalAuth } from '../auth/AuthContext'
 
 export function SaleDetail() {
   const { id } = useParams()
@@ -43,7 +42,7 @@ function SaleMissing() {
 }
 
 function SaleView({ sale, buyerName }: { sale: MilkSale; buyerName: string | null | undefined }) {
-  const { db, farm } = useFarm()
+  const { db } = useFarm()
   const { t, language } = useI18n()
   const navigate = useNavigate()
   const canManage = useCan('manage_money')
@@ -51,13 +50,6 @@ function SaleView({ sale, buyerName }: { sale: MilkSale; buyerName: string | nul
   const [payment, setPayment] = useState('')
   const [error, setError] = useState<MessageKey | null>(null)
   const [overpay, setOverpay] = useState<string | null>(null)
-
-  const auth = useOptionalAuth()
-  const payments = auth?.services.payments
-
-  const [mpesaPhone, setMpesaPhone] = useState('')
-  const [mpesaStatus, setMpesaStatus] = useState<string | null>(null)
-  const [mpesaBusy, setMpesaBusy] = useState(false)
 
   const status = paymentStatus(sale)
   const balance = balanceCents(sale)
@@ -90,62 +82,6 @@ function SaleView({ sale, buyerName }: { sale: MilkSale; buyerName: string | nul
     if (!window.confirm(t('sales.deleteConfirm'))) return
     await removeRecord(db, 'milk_sales', sale.id)
     navigate('/money/sales')
-  }
-
-  async function startMpesa(event: FormEvent) {
-    event.preventDefault()
-    if (!payments) return setMpesaStatus(t('mpesa.unavailable'))
-
-    const cents = parseKes(payment)
-    if (cents === null || cents <= 0) return setMpesaStatus(t('mpesa.invalidAmount'))
-    if (cents > balance) return setMpesaStatus(t('mpesa.overpay'))
-
-    const phone = mpesaPhone.trim()
-    if (!phone) return setMpesaStatus(t('mpesa.phoneRequired'))
-
-    setMpesaBusy(true)
-    setMpesaStatus(t('mpesa.starting'))
-
-    const farmId = farm.id
-    const result = await payments.initiateMpesa(farmId, sale.id, phone, cents)
-    if (!result.ok) {
-      setMpesaBusy(false)
-      setMpesaStatus(result.reason === 'offline' ? t('error.offline') : t('mpesa.failed'))
-      return
-    }
-
-    const transaction = result.data?.transaction
-    if (!transaction?.checkout_request_id) {
-      setMpesaBusy(false)
-      setMpesaStatus(t('mpesa.failed'))
-      return
-    }
-
-    setMpesaStatus(t('mpesa.pending'))
-
-    for (let attempt = 0; attempt < 30; attempt++) {
-      await new Promise((resolve) => setTimeout(resolve, 3000))
-      const status = await payments.mpesaStatus(farmId, sale.id, transaction.checkout_request_id)
-      if (!status.ok) continue
-
-      const current = status.data?.transaction
-      if (!current) continue
-      if (current.status === 'success') {
-        await saveRecord(db, 'milk_sales', { ...sale, paid_cents: sale.paid_cents + cents }, 'update')
-        setMpesaBusy(false)
-        setMpesaStatus(t('mpesa.success'))
-        setPayment('')
-        return
-      }
-      if (current.status === 'failed') {
-        setMpesaBusy(false)
-        setMpesaStatus(t('mpesa.failed'))
-        return
-      }
-    }
-
-    setMpesaBusy(false)
-    setMpesaStatus(t('mpesa.timeout'))
   }
 
   return (
@@ -200,20 +136,6 @@ function SaleView({ sale, buyerName }: { sale: MilkSale; buyerName: string | nul
             {t('common.delete')}
           </button>
         </section>
-      )}
-
-      {payments && (
-        <form className="card" onSubmit={startMpesa} noValidate>
-          <h2>{t('mpesa.title')}</h2>
-          <div className="field">
-            <label htmlFor="mpesa-phone">{t('mpesa.phone')}</label>
-            <input id="mpesa-phone" inputMode="tel" autoComplete="tel" value={mpesaPhone} onChange={(event) => setMpesaPhone(event.target.value)} placeholder="0712 345 678" />
-          </div>
-          {mpesaStatus && <p role="status" className="muted">{mpesaStatus}</p>}
-          <button type="submit" className="btn btn-primary btn-big" disabled={mpesaBusy}>
-            {t('mpesa.payWithMpesa')}
-          </button>
-        </form>
       )}
     </>
   )
