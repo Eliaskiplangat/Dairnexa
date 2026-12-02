@@ -46,7 +46,7 @@ describe('recording an expense', () => {
     await user.selectOptions(screen.getByLabelText('Unit'), 'bag')
     await user.click(screen.getByRole('button', { name: 'Save' }))
 
-    expect(await screen.findByText('EXPENSE LIST')).toBeInTheDocument()
+    await waitFor(() => expect(screen.getByText('EXPENSE LIST')).toBeInTheDocument())
     expect((await db.expenses.toArray())[0]).toMatchObject({
       category: 'feed',
       amount_cents: 150_050,

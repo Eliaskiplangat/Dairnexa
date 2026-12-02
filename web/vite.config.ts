@@ -13,8 +13,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Cheboin Dairy',
-        short_name: 'Cheboin',
+        name: 'Dairnexa',
+        short_name: 'Dairnexa',
         description: 'Milk records, sales, expenses and breeding for dairy farmers. Works offline.',
         theme_color: '#1f7a3d',
         background_color: '#f6f7f5',

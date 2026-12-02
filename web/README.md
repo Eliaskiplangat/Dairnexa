@@ -1,4 +1,4 @@
-# Cheboin Dairy: web app (PWA)
+# Dairnexa: web app (PWA)
 
 The farmer's app. Installable on a phone, **works with no internet**, and syncs with the API
 in `../api` whenever there is a connection.
@@ -6,7 +6,7 @@ in `../api` whenever there is a connection.
 Built so far: sign-in by SMS code, farm setup, **recording milk** (whole herd or per cow), the
 **cow list**, **money** (milk sales with part payments, buyers, expenses including feed
 purchases, and a monthly profit summary), a home screen with today's total and due reminders,
-settings and sync status. English and Kiswahili. Budgets and breeding screens come next.
+settings and sync status. The app is English-only. Budgets and breeding screens are included.
 
 ## Run it
 
@@ -52,7 +52,7 @@ works anywhere.
   connection returns, when the app comes to the front, and every minute while open.
 - **Refused changes** stay on the phone, flagged, and appear in Settings so the person can
   fix or remove them. Nothing is dropped silently.
-- **One database per farm** (`cheboin-farm-<id>`), so farms never mix, and signing out keeps
+- **One database per farm** (`dairnexa-farm-<id>`), so farms never mix, and signing out keeps
   unsent work on the phone.
 
 ## Where things are
@@ -75,7 +75,7 @@ works anywhere.
    (never edit version 1: phones in the field already have it).
 3. Save with `saveRecord(db, 'milk_sales', record, 'create')`. Syncing needs no other change.
 4. Add the screen under `src/pages/`, a route in `src/App.tsx`, strings in `src/i18n/messages.ts`.
-5. If the server's permissions or tables changed: `mix cheboin.openapi` in `api/`, then
+5. If the server's permissions or tables changed: `mix dairnexa.openapi` in `api/`, then
    `npm run gen:api` here. `npm test` fails if the app's permission table disagrees with the server.
 
 ## Writing tests that do not flake
@@ -106,7 +106,7 @@ Money screens are for the **owner** only (the server enforces it; the app just h
   the screens say so. Milk records and cows *can* be edited.
 - **A payment is sent as the new total paid, not as an increment**, so a retry can never count
   it twice. A sale and a payment recorded before the first sync travel as one change, which is
-  why the server accepts `paid_cents` on a new sale (see `api/test/cheboin/sync_paid_test.exs`).
+  why the server accepts `paid_cents` on a new sale (see `api/test/dairnexa/sync_paid_test.exs`).
 - **A new buyer is saved before the sale that names them**, so the server meets the buyer first.
 - **The monthly summary is worked out on the phone** from its own records (`src/lib/report.ts`),
   so it works offline. A test builds the same month as the server's own report test and checks

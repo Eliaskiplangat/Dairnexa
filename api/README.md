@@ -1,6 +1,6 @@
-# Cheboin Dairy
+# Dairnexa
 
-A digital record-keeping system for smallholder dairy farmers in Cheboin, Kenya:
+A digital record-keeping system for smallholder dairy farmers in Dairnexa, Kenya:
 milk records, milk sales, feed and expenses, budgets, and reproduction tracking.
 Offline-first, with SMS/USSD support planned for feature phones.
 

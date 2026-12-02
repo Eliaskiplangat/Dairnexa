@@ -2,7 +2,7 @@ import type { MilkSession } from '../lib/dates'
 
 /**
  * Shapes of the records kept on the phone. They mirror what the sync endpoint sends
- * (see docs/sync-protocol.md and lib/cheboin/sync/registry.ex on the server): snake_case
+ * (see docs/sync-protocol.md and lib/dairnexa/sync/registry.ex on the server): snake_case
  * fields, decimals as strings, money as whole cents.
  */
 

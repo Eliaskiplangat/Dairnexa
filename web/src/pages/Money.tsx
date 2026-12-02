@@ -100,6 +100,9 @@ export function Money() {
         <Link to={`/money/expenses?month=${month}`} className="btn-link">
           {t('money.seeExpenses')}
         </Link>
+        <Link to={`/money/budgets?month=${month}`} className="btn-link">
+          {t('money.seeBudgets')}
+        </Link>
       </div>
     </>
   )

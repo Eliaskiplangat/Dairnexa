@@ -1,4 +1,4 @@
-defmodule Cheboin.Repo.Migrations.CreateSmsDeliveries do
+defmodule Dairnexa.Repo.Migrations.CreateSmsDeliveries do
   use Ecto.Migration
 
   # A log of the SMS we send, and the guard against sending the same one twice:

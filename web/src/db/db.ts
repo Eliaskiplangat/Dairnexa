@@ -33,7 +33,7 @@ export class FarmDB extends Dexie {
   meta!: Table<MetaRow, string>
 
   constructor(farmId: string) {
-    super(`cheboin-farm-${farmId}`)
+    super(`dairnexa-farm-${farmId}`)
 
     this.version(1).stores({
       animals: 'id, tag, status',

@@ -29,7 +29,7 @@ describe('recording milk for the whole herd', () => {
     await user.type(screen.getByLabelText('Litres'), '12.5')
     await user.click(screen.getByRole('button', { name: 'Save' }))
 
-    expect(await screen.findByRole('status')).toHaveTextContent('Saved: 12.5 L')
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Saved: 12.5 L'))
 
     const records = await db.milk_records.toArray()
     expect(records).toHaveLength(1)
@@ -257,11 +257,5 @@ describe('who can record', () => {
     await waitFor(() => expect(screen.getByTestId('day-total')).toHaveTextContent('Total: 10 L'))
     expect(screen.queryByLabelText('Litres')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument()
-  })
-
-  it('speaks Swahili when asked', async () => {
-    renderInFarm(<Milk />, { language: 'sw' })
-    expect(screen.getByRole('heading', { name: 'Rekodi maziwa' })).toBeInTheDocument()
-    expect(screen.getByLabelText('Lita')).toBeInTheDocument()
   })
 })

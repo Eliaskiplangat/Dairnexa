@@ -40,9 +40,9 @@ export function isIsoDate(value: string): boolean {
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value
 }
 
-export function formatDay(date: string, language: 'en' | 'sw'): string {
+export function formatDay(date: string, _language: 'en' = 'en'): string {
   const d = new Date(`${date}T12:00:00Z`)
-  return d.toLocaleDateString(language === 'sw' ? 'sw-KE' : 'en-KE', {
+  return d.toLocaleDateString('en-KE', {
     weekday: 'short',
     day: 'numeric',
     month: 'short',

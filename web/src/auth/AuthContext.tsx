@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { createApiClient } from '../api/client'
 import { createAuthApi, type AuthApi } from '../api/authApi'
 import { createSyncApi } from '../api/syncApi'
+import { createBudgetApi, type BudgetApi } from '../api/budgetApi'
 import type { Role } from '../lib/permissions'
 import type { SyncApi } from '../sync/types'
 import { chooseFarmId, clearSession, loadSession, saveSession, type FarmSummary, type Session, type UserSummary } from './session'
@@ -10,6 +11,7 @@ import { chooseFarmId, clearSession, loadSession, saveSession, type FarmSummary,
 export interface Services {
   auth: AuthApi
   sync: SyncApi
+  budget?: BudgetApi
 }
 
 interface AuthValue {
@@ -27,7 +29,7 @@ const AuthContext = createContext<AuthValue | null>(null)
 
 function defaultServices(getToken: () => string | null): Services {
   const client = createApiClient({ getToken })
-  return { auth: createAuthApi(client), sync: createSyncApi(client) }
+  return { auth: createAuthApi(client), sync: createSyncApi(client), budget: createBudgetApi(client) }
 }
 
 interface Props {
@@ -76,7 +78,7 @@ export function AuthProvider({ children, services: provided, initialSession }: P
       update((current) => {
         const next = {
           ...current,
-          user: { id: user.id, phone: user.phone, name: user.name ?? null, language: user.language },
+          user: { id: user.id, phone: user.phone, name: user.name ?? null, language: 'en' as const },
           farms: farms.map((farm) => ({
             id: farm.id,
             name: farm.name,

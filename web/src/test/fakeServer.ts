@@ -2,7 +2,7 @@ import type { ApiResult, Change, Mutation, PullPage, PushResult, SyncApi } from 
 
 /**
  * A small in-memory stand-in for the real server, following the same rules as
- * Cheboin.Sync: a global cursor, tombstones, per-mutation results, idempotent writes,
+ * Dairnexa.Sync: a global cursor, tombstones, per-mutation results, idempotent writes,
  * deletes win. Used to test the sync engine end to end without a network.
  */
 export class FakeServer implements SyncApi {
@@ -50,7 +50,7 @@ export class FakeServer implements SyncApi {
   }
 
   /**
-   * Sales follow the server's rules (Cheboin.Sync.Mutations): the server works out the
+   * Sales follow the server's rules (Dairnexa.Sync.Mutations): the server works out the
    * amount itself, a new sale may carry its payment (saved together or not at all), and
    * an existing sale only ever takes a new paid_cents.
    */

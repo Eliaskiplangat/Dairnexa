@@ -1,11 +1,11 @@
 import Config
 
 # Configure your database
-config :cheboin, Cheboin.Repo,
+config :dairnexa, Dairnexa.Repo,
   username: "postgres",
   password: "postgres",
   hostname: "localhost",
-  database: "cheboin_dev",
+  database: "dairnexa_dev",
   stacktrace: true,
   show_sensitive_data_on_connection_error: true,
   pool_size: 10
@@ -16,7 +16,7 @@ config :cheboin, Cheboin.Repo,
 # The watchers configuration can be used to run external
 # watchers to your application. For example, we can use it
 # to bundle .js and .css sources.
-config :cheboin, CheboinWeb.Endpoint,
+config :dairnexa, DairnexaWeb.Endpoint,
   # Binding to loopback ipv4 address prevents access from other machines.
   # Change to `ip: {0, 0, 0, 0}` to allow access from other machines.
   http: [ip: {127, 0, 0, 1}],
@@ -50,7 +50,7 @@ config :cheboin, CheboinWeb.Endpoint,
 # different ports.
 
 # Enable dev routes for dashboard and mailbox
-config :cheboin, dev_routes: true
+config :dairnexa, dev_routes: true
 
 # Do not include metadata nor timestamps in development logs
 config :logger, :default_formatter, format: "[$level] $message\n"
@@ -63,7 +63,7 @@ config :phoenix, :stacktrace_depth, 20
 config :phoenix, :plug_init_mode, :runtime
 
 # SMS in development: print messages (including login codes) to the console
-config :cheboin, :sms_adapter, Cheboin.Notifications.LogAdapter
+config :dairnexa, :sms_adapter, Dairnexa.Notifications.LogAdapter
 
 # Browser origins allowed to call the API in development (Vite and a common alternative)
-config :cheboin, :cors_origins, ["http://localhost:5173", "http://localhost:3000"]
+config :dairnexa, :cors_origins, ["http://localhost:5173", "http://localhost:3000"]

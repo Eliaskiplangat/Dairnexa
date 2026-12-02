@@ -24,7 +24,7 @@ const sale = (overrides: Partial<MilkSale> = {}): MilkSale => ({
   ...overrides,
 })
 
-const buyer = (overrides: Partial<Buyer> = {}): Buyer => ({ id: 'b-1', name: 'Cheboin Co-op', kind: 'cooperative', phone: null, ...overrides })
+const buyer = (overrides: Partial<Buyer> = {}): Buyer => ({ id: 'b-1', name: 'Dairnexa Co-op', kind: 'cooperative', phone: null, ...overrides })
 
 afterEach(() => {
   vi.restoreAllMocks()
@@ -126,7 +126,7 @@ describe('recording a sale', () => {
     const { db } = open()
     await db.buyers.put(buyer())
 
-    await user.selectOptions(await screen.findByLabelText('Buyer'), await screen.findByRole('option', { name: 'Cheboin Co-op' }))
+    await user.selectOptions(await screen.findByLabelText('Buyer'), await screen.findByRole('option', { name: 'Dairnexa Co-op' }))
     await user.type(screen.getByLabelText('Litres sold'), '10')
     await user.type(screen.getByLabelText('Price per litre (KES)'), '45')
     await user.click(screen.getByRole('button', { name: 'Save' }))
@@ -176,11 +176,11 @@ describe('recording a sale', () => {
     await user.click(screen.getByRole('button', { name: 'Save' }))
 
     await screen.findByText('SALES LIST')
-    expect(localStorage.getItem(`cheboin.lastPrice.${farm.id}`)).toBe('47')
+    expect(localStorage.getItem(`dairnexa.lastPrice.${farm.id}`)).toBe('47')
   })
 
   it('starts with the price used last time', async () => {
-    localStorage.setItem('cheboin.lastPrice.remembered-farm', '46')
+    localStorage.setItem('dairnexa.lastPrice.remembered-farm', '46')
     renderInFarm(<SaleForm />, { route: '/money/sales/new', farmId: 'remembered-farm' })
 
     expect(screen.getByLabelText('Price per litre (KES)')).toHaveValue('46')
@@ -204,7 +204,7 @@ describe('the sales list', () => {
     expect(rows[1]).toHaveTextContent('KES 2,250')
     expect(rows[1]).toHaveTextContent('Paid')
     expect(rows[2]).toHaveTextContent('KES 4,500')
-    expect(rows[2]).toHaveTextContent('Cheboin Co-op')
+    expect(rows[2]).toHaveTextContent('Dairnexa Co-op')
     expect(rows[2]).toHaveTextContent('Not paid')
 
     expect(screen.getByTestId('sales-total')).toHaveTextContent('Sales this month: KES 7,750')
@@ -257,7 +257,7 @@ describe('one sale', () => {
     expect(screen.getByTestId('sale-paid')).toHaveTextContent('KES 1,000')
     expect(screen.getByTestId('sale-balance')).toHaveTextContent('KES 3,500')
     expect(screen.getByTestId('sale-status')).toHaveTextContent('Part paid')
-    expect(await screen.findByText(/Cheboin Co-op/)).toBeInTheDocument()
+    expect(await screen.findByText(/Dairnexa Co-op/)).toBeInTheDocument()
     expect(screen.getByText(/100 L at KES 45 per litre/)).toBeInTheDocument()
   })
 

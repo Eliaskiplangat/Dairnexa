@@ -3,27 +3,20 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { discardOutboxItem, failedItems, pendingCount, retryOutboxItem } from '../db/repo'
 import { useFarm, useSyncState } from '../farm/FarmContext'
-import { useI18n, type Language } from '../i18n'
+import { useI18n } from '../i18n'
 import type { MessageKey } from '../i18n/messages'
 
 const PROBLEM_CODES = ['validation', 'forbidden', 'unsupported', 'invalid']
 
 export function Settings() {
-  const { session, services, setFarm, updateUser, signOut } = useAuth()
+  const { session, setFarm, signOut } = useAuth()
   const { farm, db, sync } = useFarm()
-  const { t, language, setLanguage } = useI18n()
+  const { t } = useI18n()
   const navigate = useNavigate()
   const { status, lastSyncedAt } = useSyncState()
 
   const waiting = useLiveQuery(() => pendingCount(db), [db]) ?? 0
   const problems = useLiveQuery(() => failedItems(db), [db]) ?? []
-
-  async function chooseLanguage(next: Language) {
-    setLanguage(next)
-    updateUser({ language: next })
-    // Remember the choice on the server too (for the SMS reminders). Not worth failing over.
-    await services.auth.updateProfile({ language: next })
-  }
 
   async function leave() {
     if (waiting > 0 && !window.confirm(t('settings.signOutWarning', { n: waiting }))) return
@@ -34,18 +27,6 @@ export function Settings() {
   return (
     <>
       <h1>{t('settings.title')}</h1>
-
-      <section className="card">
-        <h2>{t('settings.language')}</h2>
-        <div className="chips">
-          {(['en', 'sw'] as Language[]).map((code) => (
-            <label key={code} className="chip">
-              <input type="radio" name="language" checked={language === code} onChange={() => void chooseLanguage(code)} />
-              <span>{code === 'en' ? 'English' : 'Kiswahili'}</span>
-            </label>
-          ))}
-        </div>
-      </section>
 
       <section className="card">
         <h2>{t('settings.sync')}</h2>

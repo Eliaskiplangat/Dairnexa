@@ -2,7 +2,7 @@
 
 export function loadLastPrice(farmId: string): string {
   try {
-    return localStorage.getItem(`cheboin.lastPrice.${farmId}`) ?? ''
+    return localStorage.getItem(`dairnexa.lastPrice.${farmId}`) ?? ''
   } catch {
     return ''
   }
@@ -10,7 +10,7 @@ export function loadLastPrice(farmId: string): string {
 
 export function saveLastPrice(farmId: string, price: string): void {
   try {
-    localStorage.setItem(`cheboin.lastPrice.${farmId}`, price)
+    localStorage.setItem(`dairnexa.lastPrice.${farmId}`, price)
   } catch {
     // forgetting the price is only an inconvenience
   }

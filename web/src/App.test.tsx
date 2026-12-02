@@ -24,7 +24,7 @@ function launch(options: { role?: Role; path?: string; server?: FakeServer; onli
   const net = { online: options.online ?? true, expired: false }
   const role = options.role ?? 'owner'
 
-  const farm = { id: `app-farm-${counter}`, name: 'Ruto Dairy', location: 'Cheboin', role }
+  const farm = { id: `app-farm-${counter}`, name: 'Ruto Dairy', location: 'Dairnexa', role }
   const user = { id: 'u-1', phone: '+254712345678', name: 'Elias', language: 'en' as const }
 
   const gate = <T,>(run: () => Promise<ApiResult<T>>): Promise<ApiResult<T>> =>
@@ -48,7 +48,7 @@ function launch(options: { role?: Role; path?: string; server?: FakeServer; onli
   const session: Session = { token: 'tok', user, farms: [farm], farmId: farm.id }
 
   render(
-    <I18nProvider initial="en">
+    <I18nProvider>
       <AuthProvider services={services} initialSession={session}>
         <MemoryRouter initialEntries={[options.path ?? '/']}>
           <App />
@@ -99,7 +99,7 @@ describe('working offline', () => {
 
     await user.type(await screen.findByLabelText('Tag or number'), 'A001')
     await user.click(screen.getByRole('button', { name: 'Save' }))
-    await screen.findByText('A001')
+    await waitFor(() => expect(screen.getByText('A001')).toBeInTheDocument())
 
     await user.click(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name: /Milk/ }))
     await user.click(await screen.findByLabelText('One cow'))
@@ -172,19 +172,19 @@ describe('each role sees only its own parts', () => {
       .map((link) => link.textContent!.replace(/[^\p{L}]/gu, ''))
   }
 
-  it('an owner sees milk, cows and money', async () => {
+  it('an owner sees milk, cows, breeding and money', async () => {
     launch({ role: 'owner' })
-    expect(await tabs()).toEqual(['Home', 'Milk', 'Cows', 'Money', 'Settings'])
+    expect(await tabs()).toEqual(['Home', 'Milk', 'Cows', 'Money', 'Breeding', 'Settings'])
   })
 
-  it('a worker sees milk and cows but never the money', async () => {
+  it('a worker sees milk, cows and breeding but never the money', async () => {
     launch({ role: 'worker' })
-    expect(await tabs()).toEqual(['Home', 'Milk', 'Cows', 'Settings'])
+    expect(await tabs()).toEqual(['Home', 'Milk', 'Cows', 'Breeding', 'Settings'])
   })
 
-  it('a vet sees cows but not milk', async () => {
+  it('a vet sees cows and breeding but not milk', async () => {
     launch({ role: 'vet' })
-    expect(await tabs()).toEqual(['Home', 'Cows', 'Settings'])
+    expect(await tabs()).toEqual(['Home', 'Cows', 'Breeding', 'Settings'])
   })
 
   it('a co-op officer sees milk but not cows', async () => {

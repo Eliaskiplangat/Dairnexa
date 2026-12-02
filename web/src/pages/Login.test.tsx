@@ -16,7 +16,7 @@ const fail = (reason: 'offline' | 'unauthorized' | 'validation' | 'rate_limited'
   reason === 'offline' ? { ok: false, reason } : { ok: false, reason, ...extra }
 
 const user = { id: 'u-1', phone: '+254712345678', name: 'Elias', language: 'en' as const }
-const farm = { id: 'f-1', name: 'Ruto Dairy', location: 'Cheboin', role: 'owner' as const }
+const farm = { id: 'f-1', name: 'Ruto Dairy', location: 'Dairnexa', role: 'owner' as const }
 
 function setup(overrides: Partial<Record<keyof AuthApi, unknown>> = {}) {
   const auth = {
@@ -32,7 +32,7 @@ function setup(overrides: Partial<Record<keyof AuthApi, unknown>> = {}) {
   const services: Services = { auth, sync: {} as Services['sync'] }
 
   render(
-    <I18nProvider initial="en">
+    <I18nProvider>
       <AuthProvider services={services} initialSession={null}>
         <MemoryRouter initialEntries={['/login']}>
           <Routes>

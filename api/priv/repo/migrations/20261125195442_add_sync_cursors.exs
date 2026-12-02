@@ -1,4 +1,4 @@
-defmodule Cheboin.Repo.Migrations.AddSyncCursors do
+defmodule Dairnexa.Repo.Migrations.AddSyncCursors do
   use Ecto.Migration
 
   # Every table a phone can sync. A trigger stamps each insert and update

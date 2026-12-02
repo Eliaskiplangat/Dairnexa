@@ -23,8 +23,8 @@ export function shiftMonth(month: string, delta: number): string {
   return shifted.toISOString().slice(0, 7)
 }
 
-export function formatMonth(month: string, language: 'en' | 'sw'): string {
-  return new Date(`${month}-01T12:00:00Z`).toLocaleDateString(language === 'sw' ? 'sw-KE' : 'en-KE', {
+export function formatMonth(month: string, _language: 'en' = 'en'): string {
+  return new Date(`${month}-01T12:00:00Z`).toLocaleDateString('en-KE', {
     month: 'long',
     year: 'numeric',
     timeZone: 'UTC',

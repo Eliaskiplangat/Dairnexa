@@ -1,10 +1,9 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
-import { en, sw, type MessageKey } from './messages'
+import { createContext, useContext, useMemo, type ReactNode } from 'react'
+import { en, type MessageKey } from './messages'
 
-export type Language = 'en' | 'sw'
+export type Language = 'en'
 
-const STORAGE_KEY = 'cheboin.language'
-const dictionaries: Record<Language, Record<MessageKey, string>> = { en, sw }
+const dictionaries: Record<Language, Record<MessageKey, string>> = { en }
 
 export type Params = Record<string, string | number>
 
@@ -16,39 +15,23 @@ export function translate(language: Language, key: MessageKey, params?: Params):
 }
 
 export function detectLanguage(): Language {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY)
-    if (saved === 'en' || saved === 'sw') return saved
-  } catch {
-    // storage unavailable: fall through to the browser's language
-  }
-  return typeof navigator !== 'undefined' && navigator.language?.toLowerCase().startsWith('sw') ? 'sw' : 'en'
+  return 'en'
 }
 
 interface I18nValue {
   language: Language
-  setLanguage: (language: Language) => void
   t: (key: MessageKey, params?: Params) => string
 }
 
 const I18nContext = createContext<I18nValue | null>(null)
 
-export function I18nProvider({ children, initial }: { children: ReactNode; initial?: Language }) {
-  const [language, setLanguageState] = useState<Language>(initial ?? detectLanguage())
-
-  const setLanguage = useCallback((next: Language) => {
-    setLanguageState(next)
-    try {
-      localStorage.setItem(STORAGE_KEY, next)
-    } catch {
-      // not being able to remember the choice is not worth interrupting anyone
-    }
-    document.documentElement.lang = next
-  }, [])
+export function I18nProvider({ children }: { children: ReactNode }) {
+  const language: Language = 'en'
+  document.documentElement.lang = 'en'
 
   const value = useMemo<I18nValue>(
-    () => ({ language, setLanguage, t: (key, params) => translate(language, key, params) }),
-    [language, setLanguage],
+    () => ({ language, t: (key, params) => translate(language, key, params) }),
+    [language],
   )
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>

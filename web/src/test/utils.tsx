@@ -4,7 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { FarmContext } from '../farm/FarmContext'
 import type { FarmSummary } from '../auth/session'
 import { getFarmDb, type FarmDB } from '../db/db'
-import { I18nProvider, type Language } from '../i18n'
+import { I18nProvider } from '../i18n'
 import type { Role } from '../lib/permissions'
 import type { SyncController, SyncState } from '../sync/controller'
 
@@ -29,7 +29,6 @@ interface Options {
   route?: string
   /** Where the router starts. */
   at?: string
-  language?: Language
   /** Extra routes, to see where the screen navigates to. */
   extraRoutes?: ReactElement
   db?: FarmDB
@@ -44,7 +43,7 @@ export function renderInFarm(ui: ReactElement, options: Options = {}) {
   const route = options.route ?? '/'
 
   const result = render(
-    <I18nProvider initial={options.language ?? 'en'}>
+    <I18nProvider>
       <FarmContext.Provider value={{ farm, db, sync: stubSync() }}>
         <MemoryRouter initialEntries={[options.at ?? route]}>
           <Routes>

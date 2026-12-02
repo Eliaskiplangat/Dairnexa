@@ -5,17 +5,17 @@ import Config
 # The MIX_TEST_PARTITION environment variable can be used
 # to provide built-in test partitioning in CI environment.
 # Run `mix help test` for more information.
-config :cheboin, Cheboin.Repo,
+config :dairnexa, Dairnexa.Repo,
   username: "postgres",
   password: "postgres",
   hostname: "localhost",
-  database: "cheboin_test#{System.get_env("MIX_TEST_PARTITION")}",
+  database: "dairnexa_test#{System.get_env("MIX_TEST_PARTITION")}",
   pool: Ecto.Adapters.SQL.Sandbox,
   pool_size: System.schedulers_online() * 2
 
 # We don't run a server during test. If one is required,
 # you can enable the server option below.
-config :cheboin, CheboinWeb.Endpoint,
+config :dairnexa, DairnexaWeb.Endpoint,
   http: [ip: {127, 0, 0, 1}, port: 4002],
   secret_key_base: "/Uwy1iiDpeDWcI2ogFWmJJnLmybHziJw2hzv+kGs/EAWLaC/uTrHW9Jq6UcTZfTc",
   server: false
@@ -31,18 +31,18 @@ config :phoenix,
   sort_verified_routes_query_params: true
 
 # SMS in tests: deliver messages to the calling process so tests can read them
-config :cheboin, :sms_adapter, Cheboin.Notifications.TestAdapter
+config :dairnexa, :sms_adapter, Dairnexa.Notifications.TestAdapter
 
 # Oban in tests: jobs are only inserted, never run on their own
-config :cheboin, Oban, testing: :manual, queues: false, plugins: false
+config :dairnexa, Oban, testing: :manual, queues: false, plugins: false
 
 # Africa's Talking in tests: requests go to a Req.Test stub, never the network
-config :cheboin, Cheboin.Notifications.AfricasTalkingAdapter,
+config :dairnexa, Dairnexa.Notifications.AfricasTalkingAdapter,
   username: "sandbox",
   api_key: "test-key",
   sender_id: nil,
   base_url: "https://api.sandbox.africastalking.com",
-  req_options: [plug: {Req.Test, Cheboin.Notifications.AfricasTalkingAdapter}, retry: false]
+  req_options: [plug: {Req.Test, Dairnexa.Notifications.AfricasTalkingAdapter}, retry: false]
 
 # Browser origin used by the CORS tests
-config :cheboin, :cors_origins, ["https://app.example.test"]
+config :dairnexa, :cors_origins, ["https://app.example.test"]

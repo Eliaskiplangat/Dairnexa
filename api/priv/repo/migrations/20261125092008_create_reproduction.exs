@@ -1,4 +1,4 @@
-defmodule Cheboin.Repo.Migrations.CreateReproduction do
+defmodule Dairnexa.Repo.Migrations.CreateReproduction do
   use Ecto.Migration
 
   def change do
