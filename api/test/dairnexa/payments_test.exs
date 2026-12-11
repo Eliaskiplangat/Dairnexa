@@ -33,7 +33,9 @@ defmodule Dairnexa.PaymentsTest do
     assert {:error, :invalid_phone} = Payments.initiate(farm.id, sale.id, "junk", 100_000)
     assert {:error, :invalid_amount} = Payments.initiate(farm.id, sale.id, "0712345678", 0)
     assert {:error, :overpayment} = Payments.initiate(farm.id, sale.id, "0712345678", 450_001)
-    assert {:error, :not_found} = Payments.initiate(farm.id, Ecto.UUID.generate(), "0712345678", 100_000)
+
+    assert {:error, :not_found} =
+             Payments.initiate(farm.id, Ecto.UUID.generate(), "0712345678", 100_000)
   end
 
   test "success callback records payment once and is retry-safe", %{farm: farm, sale: sale} do
@@ -85,7 +87,8 @@ defmodule Dairnexa.PaymentsTest do
     }
 
     assert {:ok, failed} = Payments.callback(callback)
-    assert failed.status == "failed"
+    assert failed.status == "needs_review"
+    assert failed.receipt == "RPMISMATCH"
     assert Sales.get_sale(farm.id, sale.id).paid_cents == 0
   end
 

@@ -906,7 +906,8 @@
       "MpesaInitiate": {
         "properties": {
           "amount_cents": {
-            "description": "Amount to collect in cents, in cents (KES x 100)",
+            "description": "Whole shillings only (a multiple of 100)",
+            "minimum": 100,
             "type": "integer"
           },
           "phone": {
@@ -922,7 +923,6 @@
       "MpesaTransaction": {
         "properties": {
           "amount_cents": {
-            "description": "Requested amount, in cents (KES x 100)",
             "type": "integer"
           },
           "checkout_request_id": {
@@ -953,22 +953,21 @@
           },
           "sale_id": {
             "format": "uuid",
+            "nullable": true,
             "type": "string"
           },
           "status": {
             "enum": [
               "pending",
               "success",
-              "failed"
+              "failed",
+              "needs_review"
             ],
             "type": "string"
           }
         },
         "required": [
           "id",
-          "sale_id",
-          "phone",
-          "amount_cents",
           "checkout_request_id",
           "status"
         ],
@@ -3299,6 +3298,67 @@
         "x-permission": "record_milk"
       }
     },
+    "/farms/{farm_id}/payments/{checkout_request_id}": {
+      "get": {
+        "description": "`needs_review` means money may have moved but could not be applied safely.\n\nRequires the `manage_money` permission (roles: owner).",
+        "operationId": "get_farms_farm_id_payments_checkout_request_id",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "farm_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "checkout_request_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "transaction": {
+                      "$ref": "#/components/schemas/MpesaTransaction"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The transaction"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Status of an M-Pesa payment",
+        "tags": [
+          "Sales"
+        ],
+        "x-permission": "manage_money"
+      }
+    },
     "/farms/{farm_id}/pregnancy-checks": {
       "post": {
         "description": "A positive result completes the check and cancels the return-to-heat watch. A negative result cancels the rest of that insemination's reminders.\n\nRequires the `record_reproduction` permission (roles: owner, worker, vet).",
@@ -3743,7 +3803,7 @@
     },
     "/farms/{farm_id}/sales/{id}/mpesa": {
       "post": {
-        "description": "Requires the `manage_money` permission (roles: owner).",
+        "description": "Sends an STK Push to `phone`. The sale is updated when Safaricom confirms; poll the status route. Only one prompt can be pending per sale.\n\nRequires the `manage_money` permission (roles: owner).",
         "operationId": "post_farms_farm_id_sales_id_mpesa",
         "parameters": [
           {
@@ -3789,7 +3849,7 @@
                 }
               }
             },
-            "description": "STK Push started"
+            "description": "Prompt sent"
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
@@ -3800,79 +3860,38 @@
           "404": {
             "$ref": "#/components/responses/NotFound"
           },
-          "422": {
-            "$ref": "#/components/responses/ValidationError"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "summary": "Start an M-Pesa STK Push for a sale",
-        "tags": [
-          "Sales"
-        ],
-        "x-permission": "manage_money"
-      }
-    },
-    "/farms/{farm_id}/sales/{id}/mpesa/{checkout_request_id}": {
-      "get": {
-        "description": "Requires the `manage_money` permission (roles: owner).",
-        "operationId": "get_farms_farm_id_sales_id_mpesa_checkout_request_id",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "farm_id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          },
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          },
-          {
-            "in": "path",
-            "name": "checkout_request_id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
+          "409": {
             "content": {
               "application/json": {
                 "schema": {
-                  "properties": {
-                    "transaction": {
-                      "$ref": "#/components/schemas/MpesaTransaction"
-                    }
-                  },
-                  "type": "object"
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             },
-            "description": "Transaction status"
+            "description": "A prompt is already pending for this sale"
           },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
           },
-          "403": {
-            "$ref": "#/components/responses/Forbidden"
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "M-Pesa could not be reached"
           },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "M-Pesa is not enabled"
           }
         },
         "security": [
@@ -3880,7 +3899,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "Check M-Pesa STK Push status",
+        "summary": "Send an M-Pesa payment prompt for a sale",
         "tags": [
           "Sales"
         ],
@@ -4162,21 +4181,46 @@
         ]
       }
     },
-    "/payments/mpesa/callback": {
+    "/mpesa/callback/{secret}": {
       "post": {
-        "description": "Public callback from Daraja. It is idempotent and acknowledges every callback.",
-        "operationId": "post_payments_mpesa_callback",
-        "parameters": [],
+        "description": "Called by Safaricom. A wrong secret returns 404.",
+        "operationId": "post_mpesa_callback_secret",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "secret",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "Body": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
                   "properties": {
-                    "result_code": {
+                    "ResultCode": {
                       "type": "integer"
                     },
-                    "result_desc": {
+                    "ResultDesc": {
                       "type": "string"
                     }
                   },
@@ -4184,10 +4228,20 @@
                 }
               }
             },
-            "description": "Callback accepted"
+            "description": "Acknowledged"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Wrong secret"
           }
         },
-        "summary": "Safaricom M-Pesa STK callback",
+        "summary": "Safaricom callback (not for apps)",
         "tags": [
           "Sales"
         ]

@@ -26,6 +26,7 @@ defmodule DairnexaWeb.Router do
 
     post "/auth/otp", AuthController, :request_otp
     post "/auth/verify", AuthController, :verify_otp
+    post "/mpesa/callback/:secret", PaymentController, :callback
   end
 
   # Signed in
@@ -63,6 +64,10 @@ defmodule DairnexaWeb.Router do
     post "/sales", SaleController, :create
     post "/sales/:id/payments", SaleController, :pay
     delete "/sales/:id", SaleController, :delete
+
+    # M-Pesa
+    post "/sales/:id/mpesa", PaymentController, :initiate
+    get "/payments/:checkout_request_id", PaymentController, :status
 
     get "/expenses", ExpenseController, :index
     post "/expenses", ExpenseController, :create

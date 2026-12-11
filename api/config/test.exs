@@ -49,3 +49,6 @@ config :dairnexa, :cors_origins, ["https://app.example.test"]
 
 # Configure test M-Pesa adapter separately from the Safaricom production adapter
 config :dairnexa, :mpesa_adapter, Dairnexa.Payments.TestAdapter
+
+# Secret expected in the M-Pesa callback URL during tests
+config :dairnexa, :mpesa_callback_secret, "test-secret"
