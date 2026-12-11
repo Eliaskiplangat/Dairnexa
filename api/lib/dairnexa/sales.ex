@@ -133,6 +133,7 @@ defmodule Dairnexa.Sales do
     }
     |> Ecto.Changeset.change()
     |> Ecto.Changeset.unique_constraint(:receipt)
+    |> Ecto.Changeset.unique_constraint(:id, name: :sale_payments_pkey)
     |> Repo.insert()
   end
 

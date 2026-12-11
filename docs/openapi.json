@@ -502,6 +502,7 @@
               "inseminations",
               "pregnancy_checks",
               "calvings",
+              "sale_payments",
               "reminders"
             ],
             "type": "string"
@@ -1596,7 +1597,8 @@
               "heat_events",
               "inseminations",
               "pregnancy_checks",
-              "calvings"
+              "calvings",
+              "sale_payments"
             ],
             "type": "string"
           }
