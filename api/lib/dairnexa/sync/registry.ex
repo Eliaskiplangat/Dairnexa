@@ -122,6 +122,21 @@ defmodule Dairnexa.Sync.Registry do
       ]
     },
     %{
+      name: "sale_payments",
+      schema: Dairnexa.Sales.SalePayment,
+      view: :view_money,
+      fields: [
+        :id,
+        :sale_id,
+        :amount_cents,
+        :paid_on,
+        :source,
+        :receipt,
+        :deleted_at,
+        :updated_at
+      ]
+    },
+    %{
       name: "reminders",
       schema: Dairnexa.Reproduction.Reminder,
       view: :view_reproduction,

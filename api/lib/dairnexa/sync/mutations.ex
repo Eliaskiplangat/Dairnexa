@@ -29,6 +29,7 @@ defmodule Dairnexa.Sync.Mutations do
     {"milk_sales", "delete"} => :manage_money,
     {"expenses", "upsert"} => :manage_money,
     {"expenses", "delete"} => :manage_money,
+    {"sale_payments", "upsert"} => :manage_money,
     {"heat_events", "upsert"} => :record_reproduction,
     {"inseminations", "upsert"} => :record_reproduction,
     {"pregnancy_checks", "upsert"} => :record_reproduction,
@@ -117,6 +118,12 @@ defmodule Dairnexa.Sync.Mutations do
     end
   end
 
+  # --- Sale payments (create-only: a payment is never edited or deleted) ---
+
+  defp handle("sale_payments", "upsert", farm_id, id, data) do
+    insert_only(Sales.SalePayment, farm_id, id, fn -> create_payment(farm_id, id, data) end)
+  end
+
   # --- Reproduction (create-only; recording an insemination schedules its reminders) ---
 
   defp handle("heat_events", "upsert", farm_id, id, data) do
@@ -183,6 +190,32 @@ defmodule Dairnexa.Sync.Mutations do
   end
 
   defp update_paid(_sale, _data), do: :ok
+
+  # The phone chooses the payment id (so retries are safe) but never the source:
+  # a phone's payments are always :manual. M-Pesa payments come from the server.
+  defp create_payment(farm_id, id, data) do
+    with sale_id when is_binary(sale_id) <- data["sale_id"],
+         {:ok, uuid} <- Ecto.UUID.cast(sale_id),
+         %Sales.MilkSale{} = sale <- Sales.get_sale(farm_id, uuid),
+         cents when is_integer(cents) and cents > 0 <- data["amount_cents"] do
+      Sales.record_payment(
+        sale,
+        cents,
+        [id: id, source: :manual] ++ paid_on_opts(data["paid_on"])
+      )
+    else
+      _ -> {:error, :invalid}
+    end
+  end
+
+  defp paid_on_opts(value) when is_binary(value) do
+    case Date.from_iso8601(value) do
+      {:ok, date} -> [paid_on: date]
+      _ -> []
+    end
+  end
+
+  defp paid_on_opts(_value), do: []
 
   defp permission_for(table, op) do
     case Map.fetch(@permissions, {table, op}) do

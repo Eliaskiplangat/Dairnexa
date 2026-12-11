@@ -21,7 +21,7 @@ defmodule DairnexaWeb.ApiSpec do
 
   @roles [:owner, :worker, :vet, :coop_officer]
 
-  @mutation_tables ~w(animals milk_records buyers milk_sales expenses heat_events inseminations pregnancy_checks calvings)
+  @mutation_tables ~w(animals milk_records buyers milk_sales expenses heat_events inseminations pregnancy_checks calvings sale_payments)
 
   def spec do
     %{
