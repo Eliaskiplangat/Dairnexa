@@ -177,3 +177,9 @@ if config_env() != :test and System.get_env("MPESA_CONSUMER_KEY") do
 
   config :dairnexa, :mpesa_adapter, Dairnexa.Payments.Safaricom
 end
+
+# On Fly, the real client address arrives in fly-client-ip. Only trusted there:
+# elsewhere the header could be forged, so the socket address is used.
+if System.get_env("FLY_APP_NAME") do
+  config :dairnexa, :client_ip_header, "fly-client-ip"
+end

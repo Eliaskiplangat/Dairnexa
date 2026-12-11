@@ -15,12 +15,17 @@ defmodule Dairnexa.Auth do
   @otp_ttl_seconds 600
   @max_attempts 5
   @max_requests 3
+  # Generous on purpose: carrier-grade NAT means many real farmers share one IP.
+  @max_requests_per_ip 30
+  @ip_window_seconds 3600
   @session_ttl_seconds 90 * 24 * 60 * 60
   @phone_format ~r/^\+254[17]\d{8}$/
 
   # --- One-time codes ---
 
-  def request_otp(phone) when is_binary(phone) do
+  def request_otp(phone, ip \\ nil)
+
+  def request_otp(phone, ip) when is_binary(phone) do
     phone = User.normalize_phone_number(phone)
 
     cond do
@@ -30,6 +35,9 @@ defmodule Dairnexa.Auth do
       recent_request_count(phone) >= @max_requests ->
         {:error, :rate_limited}
 
+      ip_limited?(ip) ->
+        {:error, :rate_limited}
+
       true ->
         code = generate_code()
 
@@ -37,6 +45,7 @@ defmodule Dairnexa.Auth do
           Repo.insert(%OtpCode{
             phone: phone,
             code_hash: hash_code(phone, code),
+            requested_ip: ip,
             expires_at: DateTime.add(DateTime.utc_now(), @otp_ttl_seconds)
           })
 
@@ -49,7 +58,7 @@ defmodule Dairnexa.Auth do
     end
   end
 
-  def request_otp(_), do: {:error, :invalid_phone}
+  def request_otp(_, _), do: {:error, :invalid_phone}
 
   @doc """
   Checks a code. On success returns `{:ok, %{user: user, token: raw_token, new_user: boolean}}`,
@@ -117,6 +126,22 @@ defmodule Dairnexa.Auth do
       limit: 1
     )
     |> Repo.one()
+  end
+
+  # One IP asking for codes for many different numbers is SMS pumping.
+  defp ip_limited?(nil), do: false
+
+  defp ip_limited?(ip) do
+    since = DateTime.add(DateTime.utc_now(), -@ip_window_seconds)
+
+    count =
+      from(o in OtpCode,
+        where: o.requested_ip == ^ip and o.inserted_at > ^since,
+        select: count(o.id)
+      )
+      |> Repo.one()
+
+    count >= @max_requests_per_ip
   end
 
   defp recent_request_count(phone) do
