@@ -1,20 +1,26 @@
 import Config
 
-if config_env() != :test do
+# Local development only: read api/.env. Production uses real environment
+# variables (fly secrets). Real environment variables always win over the file.
+if config_env() == :dev do
   env_file = Path.expand("../.env", __DIR__)
 
   if File.exists?(env_file) do
     env_file
     |> File.read!()
     |> String.split("\n", trim: true)
+    |> Enum.map(&String.trim/1)
+    |> Enum.reject(&(&1 == "" or String.starts_with?(&1, "#")))
     |> Enum.each(fn line ->
       case String.split(line, "=", parts: 2) do
         [key, value] ->
-          if System.get_env(key) in [nil, ""] do
-            System.put_env(key, String.trim(value))
-          end
+          key = key |> String.trim() |> String.replace_prefix("export ", "")
+          value = value |> String.trim() |> String.trim("\"") |> String.trim("'")
 
-        _ -> :ok
+          if System.get_env(key) in [nil, ""], do: System.put_env(key, value)
+
+        _ ->
+          :ok
       end
     end)
   end

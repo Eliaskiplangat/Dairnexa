@@ -28,4 +28,5 @@ cheboin-*.tar
 # Local secret environment variables
 .env
 .env.*
+!.env.example
 
