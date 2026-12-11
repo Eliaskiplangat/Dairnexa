@@ -5,7 +5,7 @@ defmodule DairnexaWeb.AuthController do
   alias DairnexaWeb.Errors
 
   def request_otp(conn, %{"phone" => phone}) do
-    case Auth.request_otp(phone) do
+    case Auth.request_otp(phone, client_ip(conn)) do
       {:ok, _phone} ->
         conn |> put_status(:accepted) |> json(%{status: "code_sent"})
 
@@ -88,6 +88,18 @@ defmodule DairnexaWeb.AuthController do
         conn
         |> put_status(:unprocessable_entity)
         |> json(%{errors: Errors.changeset_errors(changeset)})
+    end
+  end
+
+  # Behind a proxy we trust (Fly sets fly-client-ip) use its header, otherwise
+  # the socket address. Never trust a forwarding header you do not control:
+  # anyone could fake it and dodge the limit.
+  defp client_ip(conn) do
+    with header when is_binary(header) <- Application.get_env(:dairnexa, :client_ip_header),
+         [value | _] <- get_req_header(conn, header) do
+      value |> String.trim() |> String.slice(0, 45)
+    else
+      _ -> conn.remote_ip |> :inet.ntoa() |> to_string()
     end
   end
 

@@ -9,6 +9,7 @@ defmodule Dairnexa.Accounts.OtpCode do
     field :attempts, :integer, default: 0
     field :expires_at, :utc_datetime_usec
     field :consumed_at, :utc_datetime_usec
+    field :requested_ip, :string
 
     timestamps(updated_at: false, type: :utc_datetime_usec)
   end
