@@ -173,10 +173,12 @@ defmodule Dairnexa.Sync.Mutations do
     end
   end
 
+  # A phone sends its running total. The server only ever raises the total
+  # (recording the difference in the ledger), so a stale value cannot erase
+  # a payment the phone has not seen, such as an M-Pesa one.
   defp update_paid(sale, %{"paid_cents" => paid}) when is_integer(paid) do
     sale
-    |> Sales.MilkSale.payment_changeset(%{paid_cents: paid})
-    |> Repo.update()
+    |> Sales.raise_paid_to(paid)
     |> to_result()
   end
 
@@ -206,4 +208,5 @@ defmodule Dairnexa.Sync.Mutations do
 
   defp to_result({:ok, _}), do: :ok
   defp to_result({:error, %Ecto.Changeset{} = changeset}), do: {:error, {:validation, changeset}}
+  defp to_result({:error, reason}) when is_atom(reason), do: {:error, reason}
 end

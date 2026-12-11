@@ -128,7 +128,7 @@ defmodule Dairnexa.Payments do
       )
       |> Repo.one()
 
-    case sale && Sales.record_payment(sale, cents) do
+    case sale && Sales.record_payment(sale, cents, source: :mpesa, receipt: receipt) do
       {:ok, _sale} ->
         update!(transaction, %{
           status: "success",
