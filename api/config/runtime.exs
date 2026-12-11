@@ -145,5 +145,9 @@ if config_env() != :test and System.get_env("MPESA_CONSUMER_KEY") do
         else: "https://sandbox.safaricom.co.ke"
       )
 
+  # Daraja does not sign callbacks, so the callback URL must end in this secret:
+  #   MPESA_CALLBACK_URL=https://<host>/api/mpesa/callback/<MPESA_CALLBACK_SECRET>
+  config :dairnexa, :mpesa_callback_secret, System.fetch_env!("MPESA_CALLBACK_SECRET")
+
   config :dairnexa, :mpesa_adapter, Dairnexa.Payments.Safaricom
 end

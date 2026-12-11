@@ -285,6 +285,37 @@ defmodule DairnexaWeb.ApiSpec do
         summary: "Delete an expense",
         ok: {204, "Deleted", nil}
       ),
+      op(:post, "/farms/{farm_id}/sales/{id}/mpesa",
+        tag: "Sales",
+        permission: :manage_money,
+        summary: "Send an M-Pesa payment prompt for a sale",
+        description:
+          "Sends an STK Push to `phone`. The sale is updated when Safaricom confirms; poll the status route. Only one prompt can be pending per sale.",
+        body: ref("MpesaInitiate"),
+        ok: {200, "Prompt sent", object(transaction: ref("MpesaTransaction"))},
+        extra: [
+          {409, "A prompt is already pending for this sale", "Error"},
+          {502, "M-Pesa could not be reached", "Error"},
+          {503, "M-Pesa is not enabled", "Error"}
+        ]
+      ),
+      op(:get, "/farms/{farm_id}/payments/{checkout_request_id}",
+        tag: "Sales",
+        permission: :manage_money,
+        summary: "Status of an M-Pesa payment",
+        description: "`needs_review` means money may have moved but could not be applied safely.",
+        ok: {200, "The transaction", object(transaction: ref("MpesaTransaction"))}
+      ),
+      op(:post, "/mpesa/callback/{secret}",
+        tag: "Sales",
+        public: true,
+        validation: false,
+        summary: "Safaricom callback (not for apps)",
+        description: "Called by Safaricom. A wrong secret returns 404.",
+        body: object(Body: %{"type" => "object", "additionalProperties" => true}),
+        ok: {200, "Acknowledged", object(ResultCode: integer(), ResultDesc: string())},
+        extra: [{404, "Wrong secret", "Error"}]
+      ),
 
       # Budgets and reports
       op(:get, "/farms/{farm_id}/budgets",
@@ -466,9 +497,12 @@ defmodule DairnexaWeb.ApiSpec do
     |> Regex.scan(path, capture: :all_but_first)
     |> List.flatten()
     |> Enum.map(fn name ->
-      %{"name" => name, "in" => "path", "required" => true, "schema" => uuid()}
+      %{"name" => name, "in" => "path", "required" => true, "schema" => path_schema(name)}
     end)
   end
+
+  defp path_schema(name) when name in ~w(secret checkout_request_id), do: string()
+  defp path_schema(_name), do: uuid()
 
   defp query_param({name, schema, description}) do
     %{
@@ -902,6 +936,36 @@ defmodule DairnexaWeb.ApiSpec do
        )},
       {"RemindersList",
        object([until: date(), reminders: array(ref("ReminderWithAnimal"))], [:until, :reminders])},
+
+      # M-Pesa
+      {"MpesaInitiate",
+       object(
+         [
+           phone: string(),
+           amount_cents: %{
+             "type" => "integer",
+             "minimum" => 100,
+             "description" => "Whole shillings only (a multiple of 100)"
+           }
+         ],
+         [:phone, :amount_cents]
+       )},
+      {"MpesaTransaction",
+       object(
+         [
+           id: uuid(),
+           sale_id: nullable(uuid()),
+           phone: string(),
+           amount_cents: integer(),
+           merchant_request_id: nullable(string()),
+           checkout_request_id: string(),
+           receipt: nullable(string()),
+           status: enum(~w(pending success failed needs_review)),
+           result_code: nullable(integer()),
+           result_desc: nullable(string())
+         ],
+         [:id, :checkout_request_id, :status]
+       )},
 
       # Sync
       {"SyncChange",

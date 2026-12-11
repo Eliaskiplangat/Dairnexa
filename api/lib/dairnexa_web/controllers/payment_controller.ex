@@ -8,9 +8,12 @@ defmodule DairnexaWeb.PaymentController do
 
   plug RequirePermission, :manage_money when action in [:initiate, :status]
 
+  @ack %{"ResultCode" => 0, "ResultDesc" => "Accepted"}
+
   def initiate(conn, %{"id" => sale_id} = params) do
     with {:ok, cents} <- parse_cents(params["amount_cents"]),
-         {:ok, transaction} <- Payments.initiate(conn.assigns.farm_id, sale_id, params["phone"], cents) do
+         {:ok, transaction} <-
+           Payments.initiate(conn.assigns.farm_id, sale_id, params["phone"], cents) do
       json(conn, %{transaction: transaction_json(transaction)})
     end
   end
@@ -22,23 +25,44 @@ defmodule DairnexaWeb.PaymentController do
     end
   end
 
-  def callback(conn, params) do
-    case Payments.callback(params) do
-      {:ok, _transaction} ->
-        json(conn, %{"ResultCode" => 0, "ResultDesc" => "Accepted"})
-      {:error, _reason} ->
-        json(conn, %{"ResultCode" => 0, "ResultDesc" => "Accepted"})
+  @doc """
+  Safaricom's callback. Daraja does not sign callbacks, so the URL carries a
+  secret. A wrong secret gets a 404 (the endpoint looks like it does not
+  exist). A right secret always gets a 200, so Safaricom does not retry
+  callbacks we have already recorded.
+  """
+  def callback(conn, %{"secret" => secret} = params) do
+    if valid_secret?(secret) do
+      _ = Payments.callback(params)
+      json(conn, @ack)
+    else
+      conn |> put_status(:not_found) |> json(%{error: "not_found"})
+    end
+  end
+
+  defp valid_secret?(secret) when is_binary(secret) do
+    case Application.get_env(:dairnexa, :mpesa_callback_secret) do
+      expected when is_binary(expected) and expected != "" ->
+        Plug.Crypto.secure_compare(expected, secret)
+
+      _ ->
+        false
     end
   end
 
   defp parse_cents(value) when is_integer(value), do: {:ok, value}
+
   defp parse_cents(value) when is_binary(value) do
     case Integer.parse(value) do
       {cents, ""} -> {:ok, cents}
-      _ -> {:error, {:invalid, "amount_cents", "must be a whole number of cents"}}
+      _ -> invalid_cents()
     end
   end
-  defp parse_cents(_), do: {:error, {:invalid, "amount_cents", "must be a whole number of cents"}}
+
+  defp parse_cents(_), do: invalid_cents()
+
+  defp invalid_cents,
+    do: {:error, {:invalid, "amount_cents", "must be a whole number of cents"}}
 
   defp transaction_json(transaction) do
     %{

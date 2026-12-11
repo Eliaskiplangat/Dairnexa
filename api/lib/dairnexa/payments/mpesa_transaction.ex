@@ -23,9 +23,26 @@ defmodule Dairnexa.Payments.MpesaTransaction do
 
   def changeset(transaction, attrs) do
     transaction
-    |> cast(attrs, [:farm_id, :sale_id, :phone, :amount_cents, :merchant_request_id,
-      :checkout_request_id, :receipt, :status, :result_code, :result_desc])
-    |> validate_required([:farm_id, :sale_id, :phone, :amount_cents, :checkout_request_id, :status])
+    |> cast(attrs, [
+      :farm_id,
+      :sale_id,
+      :phone,
+      :amount_cents,
+      :merchant_request_id,
+      :checkout_request_id,
+      :receipt,
+      :status,
+      :result_code,
+      :result_desc
+    ])
+    |> validate_required([
+      :farm_id,
+      :sale_id,
+      :phone,
+      :amount_cents,
+      :checkout_request_id,
+      :status
+    ])
     |> validate_number(:amount_cents, greater_than: 0)
     |> unique_constraint(:checkout_request_id)
     |> unique_constraint(:receipt)
