@@ -1,0 +1,13 @@
+# Local environment secrets
+.env
+.env.*
+!.env.example
+
+# API build artifacts
+api/_build/
+api/deps/
+api/.elixir_ls/
+
+# PWA build artifacts
+web/node_modules/
+web/dist/
