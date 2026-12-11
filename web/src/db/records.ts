@@ -47,6 +47,17 @@ export interface MilkSale {
   updated_at?: string
 }
 
+/** One payment received for a sale. A payment is never edited: it is only ever added. */
+export interface SalePayment {
+  id: string
+  sale_id: string
+  amount_cents: number
+  paid_on: string
+  source: 'manual' | 'mpesa' | 'legacy_sync'
+  receipt?: string | null
+  updated_at?: string
+}
+
 export type ExpenseCategory = 'feed' | 'vet' | 'labour' | 'transport' | 'other'
 
 export interface Expense {
@@ -123,6 +134,7 @@ export interface TableRecords {
   milk_records: MilkRecord
   buyers: Buyer
   milk_sales: MilkSale
+  sale_payments: SalePayment
   expenses: Expense
   heat_events: HeatEvent
   inseminations: Insemination
@@ -144,6 +156,7 @@ export const SYNC_TABLES = [
   'inseminations',
   'pregnancy_checks',
   'calvings',
+  'sale_payments',
   'reminders',
 ] as const satisfies readonly TableName[]
 
@@ -158,6 +171,7 @@ export const WRITABLE_TABLES = [
   'inseminations',
   'pregnancy_checks',
   'calvings',
+  'sale_payments',
 ] as const satisfies readonly TableName[]
 
 export type WritableTable = (typeof WRITABLE_TABLES)[number]

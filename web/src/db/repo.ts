@@ -1,5 +1,5 @@
 import type { FarmDB } from './db'
-import type { OutboxItem, TableRecords, WritableTable } from './records'
+import type { OutboxItem, SalePayment, TableRecords, WritableTable } from './records'
 
 /**
  * Every change the app makes goes through here. A change is written to the local table
@@ -80,6 +80,27 @@ export async function removeRecord(db: FarmDB, table: WritableTable, id: string)
   await db.transaction('rw', [db.table(table), db.outbox], async () => {
     await db.table(table).delete(id)
     await enqueue(db, { table, id, op: 'delete', kind: 'delete' })
+  })
+  emitLocalChange()
+}
+
+/**
+ * Records a payment received for a sale. The payment is its own record, queued as an
+ * insert with its own id, so a retry can never count it twice and a payment made
+ * elsewhere (M-Pesa, another phone) can never be overwritten.
+ *
+ * The sale's total on the phone is updated directly and is NOT queued: the server works
+ * the real total out from its ledger and sends it back on the next sync. Queuing the new
+ * total as well would count the payment twice.
+ */
+export async function recordSalePayment(db: FarmDB, saleId: string, payment: SalePayment): Promise<void> {
+  await db.transaction('rw', [db.sale_payments, db.milk_sales, db.outbox], async () => {
+    const sale = await db.milk_sales.get(saleId)
+    if (!sale) return
+
+    await db.sale_payments.put(payment)
+    await db.milk_sales.update(saleId, { paid_cents: sale.paid_cents + payment.amount_cents })
+    await enqueue(db, { table: 'sale_payments', id: payment.id, op: 'upsert', kind: 'create', data: toData(payment) })
   })
   emitLocalChange()
 }

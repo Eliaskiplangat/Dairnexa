@@ -100,6 +100,8 @@ export class FakeServer implements SyncApi {
 
     if (typeof data.paid_cents === 'number') {
       if (data.paid_cents > (existing.record.amount_cents as number)) return invalid('paid_cents')
+      // Totals only ever go up: a stale value must not erase a payment made elsewhere.
+      if (data.paid_cents <= (existing.record.paid_cents as number)) return ok
       this.cursor += 1
       bucket.set(m.id, {
         record: { ...existing.record, paid_cents: data.paid_cents, updated_at: 'now' },
@@ -107,6 +109,54 @@ export class FakeServer implements SyncApi {
         deleted: false,
       })
     }
+    return ok
+  }
+
+  /**
+   * Payments follow the server's rules (Dairnexa.Sync.Mutations): create-only and
+   * idempotent on their id, the sale's total is the sum of its payments, and a payment
+   * that would overpay the sale is refused.
+   */
+  private upsertPayment(m: Mutation): PushResult {
+    const bucket = this.bucket('sale_payments')
+    const sales = this.bucket('milk_sales')
+    const data = m.data ?? {}
+    const ok: PushResult = { table: m.table, id: m.id, status: 'ok' }
+
+    if (bucket.has(m.id)) return ok // already recorded: a retry changes nothing
+
+    const sale = sales.get(String(data.sale_id))
+    const cents = data.amount_cents
+    if (!sale || sale.deleted || typeof cents !== 'number' || cents <= 0) {
+      return { table: m.table, id: m.id, status: 'error', code: 'invalid' }
+    }
+
+    const total = (sale.record.paid_cents as number) + cents
+    if (total > (sale.record.amount_cents as number)) {
+      return { table: m.table, id: m.id, status: 'error', code: 'validation', errors: { paid_cents: ['is invalid'] } }
+    }
+
+    this.cursor += 1
+    bucket.set(m.id, {
+      record: {
+        id: m.id,
+        sale_id: sale.record.id,
+        amount_cents: cents,
+        paid_on: data.paid_on ?? null,
+        source: 'manual',
+        receipt: null,
+        updated_at: 'now',
+      },
+      cursor: this.cursor,
+      deleted: false,
+    })
+
+    this.cursor += 1
+    sales.set(String(sale.record.id), {
+      record: { ...sale.record, paid_cents: total, updated_at: 'now' },
+      cursor: this.cursor,
+      deleted: false,
+    })
     return ok
   }
 
@@ -125,6 +175,11 @@ export class FakeServer implements SyncApi {
 
       if (m.table === 'milk_sales' && m.op === 'upsert') {
         results.push(this.upsertSale(m))
+        continue
+      }
+
+      if (m.table === 'sale_payments' && m.op === 'upsert') {
+        results.push(this.upsertPayment(m))
         continue
       }
 

@@ -261,7 +261,7 @@ describe('one sale', () => {
     expect(screen.getByText(/100 L at KES 45 per litre/)).toBeInTheDocument()
   })
 
-  it('records a part payment, as a new total, and queues it', async () => {
+  it('records a part payment and queues it as its own payment', async () => {
     const { user, db } = await open()
 
     await user.type(await screen.findByLabelText('Amount received (KES)'), '1000')
@@ -270,7 +270,16 @@ describe('one sale', () => {
     await waitFor(() => expect(screen.getByTestId('sale-paid')).toHaveTextContent('KES 1,000'))
     expect(screen.getByTestId('sale-status')).toHaveTextContent('Part paid')
     expect((await db.milk_sales.get('s-1'))!.paid_cents).toBe(100_000)
-    expect((await db.outbox.toArray())[0]).toMatchObject({ table: 'milk_sales', kind: 'update', data: expect.objectContaining({ paid_cents: 100_000 }) })
+    // Only the payment is queued, never a new total for the sale: sending both would count it twice.
+    const queued = await db.outbox.toArray()
+    expect(queued).toHaveLength(1)
+    expect(queued[0]).toMatchObject({
+      table: 'sale_payments',
+      kind: 'create',
+      op: 'upsert',
+      data: expect.objectContaining({ sale_id: 's-1', amount_cents: 100_000, source: 'manual' }),
+    })
+    expect(queued[0]!.data).not.toHaveProperty('paid_cents')
   })
 
   it('adds a second payment to the first', async () => {
@@ -310,6 +319,17 @@ describe('one sale', () => {
     await waitFor(() => expect(screen.getByTestId('sale-status')).toHaveTextContent('Paid'))
     expect((await db.milk_sales.get('s-1'))!.paid_cents).toBe(450_000)
     expect(screen.queryByLabelText('Amount received (KES)')).not.toBeInTheDocument()
+  })
+
+  it('queues the remaining balance as one payment when marked paid', async () => {
+    const { user, db } = await open({ paid_cents: 100_000 })
+
+    await user.click(await screen.findByRole('button', { name: 'Mark as fully paid' }))
+
+    await waitFor(() => expect(screen.getByTestId('sale-status')).toHaveTextContent('Paid'))
+    const queued = await db.outbox.toArray()
+    expect(queued).toHaveLength(1)
+    expect(queued[0]).toMatchObject({ table: 'sale_payments', data: expect.objectContaining({ amount_cents: 350_000 }) })
   })
 
   it('offers no payment form once everything is paid', async () => {

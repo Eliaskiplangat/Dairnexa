@@ -3,13 +3,14 @@ import { useState, type FormEvent } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useCan, useFarm } from '../farm/FarmContext'
 import type { MilkSale } from '../db/records'
-import { removeRecord, saveRecord } from '../db/repo'
+import { recordSalePayment, removeRecord } from '../db/repo'
 import { useI18n } from '../i18n'
 import type { MessageKey } from '../i18n/messages'
-import { formatDay } from '../lib/dates'
+import { formatDay, todayEAT } from '../lib/dates'
 import { formatLitres } from '../lib/litres'
 import { formatKes, parseKes } from '../lib/money'
 import { balanceCents, paymentStatus } from '../lib/sales'
+import { newId } from '../lib/uuid'
 
 export function SaleDetail() {
   const { id } = useParams()
@@ -54,6 +55,17 @@ function SaleView({ sale, buyerName }: { sale: MilkSale; buyerName: string | nul
   const status = paymentStatus(sale)
   const balance = balanceCents(sale)
 
+  // Each payment is its own record with its own id; see recordSalePayment.
+  async function addPayment(cents: number) {
+    await recordSalePayment(db, sale.id, {
+      id: newId(),
+      sale_id: sale.id,
+      amount_cents: cents,
+      paid_on: todayEAT(),
+      source: 'manual',
+    })
+  }
+
   async function recordPayment(event: FormEvent) {
     event.preventDefault()
     setOverpay(null)
@@ -66,13 +78,12 @@ function SaleView({ sale, buyerName }: { sale: MilkSale; buyerName: string | nul
     }
 
     setError(null)
-    // The new total paid, not the increment: sending a total means a retry can never count twice.
-    await saveRecord(db, 'milk_sales', { ...sale, paid_cents: sale.paid_cents + cents }, 'update')
+    await addPayment(cents)
     setPayment('')
   }
 
   async function markPaid() {
-    await saveRecord(db, 'milk_sales', { ...sale, paid_cents: sale.amount_cents }, 'update')
+    await addPayment(balance)
     setPayment('')
     setError(null)
     setOverpay(null)
