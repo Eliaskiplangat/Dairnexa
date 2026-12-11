@@ -12,6 +12,7 @@ import type {
   OutboxItem,
   PregnancyCheck,
   Reminder,
+  SalePayment,
 } from './records'
 
 /**
@@ -23,6 +24,7 @@ export class FarmDB extends Dexie {
   milk_records!: Table<MilkRecord, string>
   buyers!: Table<Buyer, string>
   milk_sales!: Table<MilkSale, string>
+  sale_payments!: Table<SalePayment, string>
   expenses!: Table<Expense, string>
   heat_events!: Table<HeatEvent, string>
   inseminations!: Table<Insemination, string>
@@ -49,6 +51,13 @@ export class FarmDB extends Dexie {
       outbox: '++seq, [table+id]',
       meta: 'key',
     })
+
+    // Version 2 adds the payments ledger. Phones that synced before it existed skipped
+    // those rows but still moved their cursor past them, so the cursor starts over: the
+    // next sync re-reads everything, which is safe because applying a change twice is harmless.
+    this.version(2)
+      .stores({ sale_payments: 'id, sale_id, paid_on' })
+      .upgrade((tx) => tx.table('meta').put({ key: 'cursor', value: 0 }))
   }
 }
 

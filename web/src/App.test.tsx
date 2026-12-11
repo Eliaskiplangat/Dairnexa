@@ -249,14 +249,15 @@ describe('money, offline', () => {
     await user.click(screen.getByRole('button', { name: 'Save payment' }))
     await waitFor(() => expect(screen.getByTestId('sale-paid')).toHaveTextContent('KES 1,000'))
 
-    // The sale and the payment are one queued change, because nothing has synced yet.
-    expect(await db.outbox.count()).toBe(1)
+    // Two queued changes, in this order: the sale must reach the server before its payment.
+    expect((await db.outbox.orderBy('seq').toArray()).map((item) => item.table)).toEqual(['milk_sales', 'sale_payments'])
     expect(server.live('milk_sales')).toHaveLength(0)
 
     comeOnline(net)
 
     await waitFor(() => expect(server.live('milk_sales')).toHaveLength(1), { timeout: 4000 })
     expect(server.live('milk_sales')[0]!.record).toMatchObject({ amount_cents: 450_000, paid_cents: 100_000 })
+    expect(server.live('sale_payments')).toHaveLength(1)
 
     // The server's copy comes back down; it must not overwrite the payment with "unpaid".
     await screen.findByText(/Saved/, { selector: '.badge' }, { timeout: 4000 })
