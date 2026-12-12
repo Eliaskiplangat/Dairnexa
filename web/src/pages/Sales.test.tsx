@@ -332,6 +332,47 @@ describe('one sale', () => {
     expect(queued[0]).toMatchObject({ table: 'sale_payments', data: expect.objectContaining({ amount_cents: 350_000 }) })
   })
 
+  it('records the M-Pesa code with the payment', async () => {
+    const { user, db } = await open()
+
+    await user.type(await screen.findByLabelText('Amount received (KES)'), '1000')
+    await user.type(screen.getByLabelText(/M-Pesa code/), 'qgh7xyz123')
+    await user.click(screen.getByRole('button', { name: 'Save payment' }))
+
+    await waitFor(() => expect(screen.getByTestId('sale-paid')).toHaveTextContent('KES 1,000'))
+    const [saved] = await db.sale_payments.toArray()
+    expect(saved).toMatchObject({ receipt: 'QGH7XYZ123', source: 'mpesa_reported', amount_cents: 100_000 })
+  })
+
+  it('refuses a code that is not an M-Pesa code, and saves nothing', async () => {
+    const { user, db } = await open()
+
+    await user.type(await screen.findByLabelText('Amount received (KES)'), '1000')
+    await user.type(screen.getByLabelText(/M-Pesa code/), 'abc')
+    await user.click(screen.getByRole('button', { name: 'Save payment' }))
+
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('An M-Pesa code has 8 to 12 letters and numbers'))
+    expect(await db.sale_payments.count()).toBe(0)
+    expect((await db.milk_sales.get('s-1'))!.paid_cents).toBe(0)
+  })
+
+  it('refuses a code already recorded on this phone', async () => {
+    const { user, db } = await open()
+
+    await user.type(await screen.findByLabelText('Amount received (KES)'), '500')
+    await user.type(screen.getByLabelText(/M-Pesa code/), 'QGH7XYZ123')
+    await user.click(screen.getByRole('button', { name: 'Save payment' }))
+    await waitFor(() => expect(screen.getByTestId('sale-paid')).toHaveTextContent('KES 500'))
+
+    await user.type(screen.getByLabelText('Amount received (KES)'), '500')
+    await user.type(screen.getByLabelText(/M-Pesa code/), 'qgh7xyz123')
+    await user.click(screen.getByRole('button', { name: 'Save payment' }))
+
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('That M-Pesa code is already recorded.'))
+    expect(await db.sale_payments.count()).toBe(1)
+    expect((await db.milk_sales.get('s-1'))!.paid_cents).toBe(50_000)
+  })
+
   it('offers no payment form once everything is paid', async () => {
     await open({ paid_cents: 450_000 })
     await screen.findByTestId('sale-status')

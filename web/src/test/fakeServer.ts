@@ -131,6 +131,16 @@ export class FakeServer implements SyncApi {
       return { table: m.table, id: m.id, status: 'error', code: 'invalid' }
     }
 
+    // An M-Pesa code is checked like the server does: tidied up, well-formed, never used twice.
+    const rawCode = typeof data.receipt === 'string' ? data.receipt.trim().toUpperCase() : null
+    if (rawCode !== null && rawCode !== '' && !/^[A-Z0-9]{8,12}$/.test(rawCode)) {
+      return { table: m.table, id: m.id, status: 'error', code: 'validation', errors: { receipt: ['is not a valid M-Pesa code'] } }
+    }
+    const receipt = rawCode || null
+    if (receipt && this.live('sale_payments').some((row) => row.record.receipt === receipt)) {
+      return { table: m.table, id: m.id, status: 'error', code: 'validation', errors: { receipt: ['has already been taken'] } }
+    }
+
     const total = (sale.record.paid_cents as number) + cents
     if (total > (sale.record.amount_cents as number)) {
       return { table: m.table, id: m.id, status: 'error', code: 'validation', errors: { paid_cents: ['is invalid'] } }
@@ -143,8 +153,8 @@ export class FakeServer implements SyncApi {
         sale_id: sale.record.id,
         amount_cents: cents,
         paid_on: data.paid_on ?? null,
-        source: 'manual',
-        receipt: null,
+        source: receipt ? 'mpesa_reported' : 'manual',
+        receipt,
         updated_at: 'now',
       },
       cursor: this.cursor,

@@ -53,7 +53,7 @@ export interface SalePayment {
   sale_id: string
   amount_cents: number
   paid_on: string
-  source: 'manual' | 'mpesa' | 'legacy_sync'
+  source: 'manual' | 'mpesa' | 'mpesa_reported' | 'legacy_sync'
   receipt?: string | null
   updated_at?: string
 }
