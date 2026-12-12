@@ -23,3 +23,10 @@ primary_region = 'ams'
 
 [deploy]
   release_command = '/app/bin/migrate'
+
+[[http_service.checks]]
+  grace_period = "10s"
+  interval = "30s"
+  method = "GET"
+  timeout = "5s"
+  path = "/health"

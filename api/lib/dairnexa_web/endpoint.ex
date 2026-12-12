@@ -38,6 +38,9 @@ defmodule DairnexaWeb.Endpoint do
     param_key: "request_logger",
     cookie_key: "request_logger"
 
+  # Health checks answer before logging and routing. See the plug.
+  plug DairnexaWeb.Plugs.HealthCheck
+
   plug Plug.RequestId
   plug Plug.Telemetry, event_prefix: [:phoenix, :endpoint]
 
