@@ -60,14 +60,69 @@ defmodule Dairnexa.SyncPaymentsTest do
     assert paid(farm, sale) == 100_000
   end
 
-  test "a phone cannot choose the source or the receipt", %{farm: farm, sale: sale} do
-    m = payment(sale, %{"source" => "mpesa", "receipt" => "RPFAKE"})
+  test "a phone cannot claim a payment was confirmed by Safaricom", %{farm: farm, sale: sale} do
+    m = payment(sale, %{"source" => "mpesa"})
+
+    assert [%{result: :ok}] = Sync.push(farm.id, :owner, [m])
+    assert Repo.get(SalePayment, m["id"]).source == :manual
+  end
+
+  test "a typed M-Pesa code is tidied up and marked as reported", %{farm: farm, sale: sale} do
+    m = payment(sale, %{"receipt" => " qgh7xyz123 ", "source" => "mpesa"})
 
     assert [%{result: :ok}] = Sync.push(farm.id, :owner, [m])
 
     saved = Repo.get(SalePayment, m["id"])
-    assert saved.source == :manual
+    assert saved.receipt == "QGH7XYZ123"
+    assert saved.source == :mpesa_reported
+  end
+
+  test "a blank code means no code", %{farm: farm, sale: sale} do
+    m = payment(sale, %{"receipt" => "   "})
+
+    assert [%{result: :ok}] = Sync.push(farm.id, :owner, [m])
+
+    saved = Repo.get(SalePayment, m["id"])
     assert saved.receipt == nil
+    assert saved.source == :manual
+  end
+
+  test "a code that is not an M-Pesa code is refused and writes nothing", %{
+    farm: farm,
+    sale: sale
+  } do
+    for bad <- ["ABC", "has spaces 123", "WAYTOOLONGCODE123", 12_345] do
+      m = payment(sale, %{"receipt" => bad})
+
+      assert [%{result: {:error, {:validation, changeset}}}] = Sync.push(farm.id, :owner, [m])
+      assert errors_on(changeset).receipt != []
+    end
+
+    assert rows() == 0
+    assert paid(farm, sale) == 0
+  end
+
+  test "the same M-Pesa code cannot be counted twice", %{farm: farm, sale: sale} do
+    first = payment(sale, %{"receipt" => "QGH7XYZ123"})
+    second = payment(sale, %{"receipt" => "QGH7XYZ123"})
+
+    assert [%{result: :ok}] = Sync.push(farm.id, :owner, [first])
+
+    assert [%{result: {:error, {:validation, changeset}}}] = Sync.push(farm.id, :owner, [second])
+    assert errors_on(changeset).receipt != []
+
+    assert rows() == 1
+    assert paid(farm, sale) == 100_000
+  end
+
+  test "retrying the same payment with its code is harmless", %{farm: farm, sale: sale} do
+    m = payment(sale, %{"receipt" => "QGH7XYZ123"})
+
+    assert [%{result: :ok}] = Sync.push(farm.id, :owner, [m])
+    assert [%{result: :ok}] = Sync.push(farm.id, :owner, [m])
+
+    assert rows() == 1
+    assert paid(farm, sale) == 100_000
   end
 
   test "an overpayment is refused and writes nothing", %{farm: farm, sale: sale} do

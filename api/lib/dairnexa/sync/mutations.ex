@@ -191,21 +191,48 @@ defmodule Dairnexa.Sync.Mutations do
 
   defp update_paid(_sale, _data), do: :ok
 
-  # The phone chooses the payment id (so retries are safe) but never the source:
-  # a phone's payments are always :manual. M-Pesa payments come from the server.
+  # The phone chooses the payment id (so retries are safe), but never whether a payment
+  # counts as confirmed by Safaricom. A phone's payments are :manual, or :mpesa_reported
+  # when the farmer typed the M-Pesa code from their confirmation SMS. :mpesa is reserved
+  # for payments the server confirmed itself.
   defp create_payment(farm_id, id, data) do
     with sale_id when is_binary(sale_id) <- data["sale_id"],
          {:ok, uuid} <- Ecto.UUID.cast(sale_id),
          %Sales.MilkSale{} = sale <- Sales.get_sale(farm_id, uuid),
-         cents when is_integer(cents) and cents > 0 <- data["amount_cents"] do
+         cents when is_integer(cents) and cents > 0 <- data["amount_cents"],
+         {:ok, receipt} <- clean_receipt(data["receipt"]) do
+      source = if receipt, do: :mpesa_reported, else: :manual
+
       Sales.record_payment(
         sale,
         cents,
-        [id: id, source: :manual] ++ paid_on_opts(data["paid_on"])
+        [id: id, source: source, receipt: receipt] ++ paid_on_opts(data["paid_on"])
       )
     else
+      {:error, %Ecto.Changeset{}} = error -> error
       _ -> {:error, :invalid}
     end
+  end
+
+  # An M-Pesa code is 8 to 12 letters and digits (normally 10). Blank means "no code".
+  defp clean_receipt(nil), do: {:ok, nil}
+
+  defp clean_receipt(value) when is_binary(value) do
+    code = value |> String.trim() |> String.upcase()
+
+    cond do
+      code == "" -> {:ok, nil}
+      Regex.match?(~r/^[A-Z0-9]{8,12}$/, code) -> {:ok, code}
+      true -> {:error, bad_receipt()}
+    end
+  end
+
+  defp clean_receipt(_value), do: {:error, bad_receipt()}
+
+  defp bad_receipt do
+    %Sales.SalePayment{}
+    |> Ecto.Changeset.change()
+    |> Ecto.Changeset.add_error(:receipt, "is not a valid M-Pesa code")
   end
 
   defp paid_on_opts(value) when is_binary(value) do

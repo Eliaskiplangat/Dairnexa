@@ -14,7 +14,7 @@ defmodule Dairnexa.Sales.SalePayment do
     field :sync_cursor, :integer
     field :amount_cents, :integer
     field :paid_on, :date
-    field :source, Ecto.Enum, values: [:manual, :mpesa, :legacy_sync]
+    field :source, Ecto.Enum, values: [:manual, :mpesa, :mpesa_reported, :legacy_sync]
     field :receipt, :string
     field :deleted_at, :utc_datetime_usec
 
