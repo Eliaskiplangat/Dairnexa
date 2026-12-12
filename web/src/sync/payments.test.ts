@@ -102,4 +102,29 @@ describe('payments sync as their own records', () => {
     expect(await syncOnce(db, farmId, server)).toMatchObject({ rejected: 1 })
     expect(server.live('sale_payments')).toHaveLength(0)
   })
+
+  it('a typed M-Pesa code travels with the payment', async () => {
+    const { farmId, db, server } = await setup()
+    await recordSalePayment(db, 's-1', { ...payment('p-1', 100_000), receipt: 'QGH7XYZ123', source: 'mpesa_reported' })
+
+    await syncOnce(db, farmId, server)
+
+    expect(server.get('sale_payments', 'p-1')!.record).toMatchObject({ receipt: 'QGH7XYZ123', source: 'mpesa_reported' })
+  })
+
+  it('a code already recorded elsewhere is refused and flagged', async () => {
+    const { farmId, db, server } = await setup()
+    server.external('sale_payments', {
+      id: 'p-other',
+      sale_id: 's-1',
+      amount_cents: 50_000,
+      paid_on: '2026-12-02',
+      source: 'mpesa_reported',
+      receipt: 'QGH7XYZ123',
+    })
+    await recordSalePayment(db, 's-1', { ...payment('p-1', 50_000), receipt: 'QGH7XYZ123', source: 'mpesa_reported' })
+
+    expect(await syncOnce(db, farmId, server)).toMatchObject({ rejected: 1 })
+    expect(server.live('sale_payments')).toHaveLength(1)
+  })
 })

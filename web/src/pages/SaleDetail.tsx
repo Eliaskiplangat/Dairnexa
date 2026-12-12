@@ -9,6 +9,7 @@ import type { MessageKey } from '../i18n/messages'
 import { formatDay, todayEAT } from '../lib/dates'
 import { formatLitres } from '../lib/litres'
 import { formatKes, parseKes } from '../lib/money'
+import { parseMpesaCode } from '../lib/mpesa'
 import { balanceCents, paymentStatus } from '../lib/sales'
 import { newId } from '../lib/uuid'
 
@@ -49,6 +50,7 @@ function SaleView({ sale, buyerName }: { sale: MilkSale; buyerName: string | nul
   const canManage = useCan('manage_money')
 
   const [payment, setPayment] = useState('')
+  const [mpesaCode, setMpesaCode] = useState('')
   const [error, setError] = useState<MessageKey | null>(null)
   const [overpay, setOverpay] = useState<string | null>(null)
 
@@ -56,13 +58,15 @@ function SaleView({ sale, buyerName }: { sale: MilkSale; buyerName: string | nul
   const balance = balanceCents(sale)
 
   // Each payment is its own record with its own id; see recordSalePayment.
-  async function addPayment(cents: number) {
+  async function addPayment(cents: number, receipt: string | null = null) {
     await recordSalePayment(db, sale.id, {
       id: newId(),
       sale_id: sale.id,
       amount_cents: cents,
       paid_on: todayEAT(),
-      source: 'manual',
+      // A code typed by the farmer is unverified, so it is "reported", never "confirmed".
+      source: receipt ? 'mpesa_reported' : 'manual',
+      receipt,
     })
   }
 
@@ -77,9 +81,16 @@ function SaleView({ sale, buyerName }: { sale: MilkSale; buyerName: string | nul
       return setOverpay(formatKes(balance))
     }
 
+    const code = parseMpesaCode(mpesaCode)
+    if (!code.ok) return setError('sales.invalidMpesaCode')
+    if (code.code && (await db.sale_payments.filter((p) => p.receipt === code.code).count()) > 0) {
+      return setError('sales.mpesaCodeUsed')
+    }
+
     setError(null)
-    await addPayment(cents)
+    await addPayment(cents, code.code)
     setPayment('')
+    setMpesaCode('')
   }
 
   async function markPaid() {
@@ -128,6 +139,13 @@ function SaleView({ sale, buyerName }: { sale: MilkSale; buyerName: string | nul
           <div className="field">
             <label htmlFor="payment">{t('sales.paymentAmount')}</label>
             <input id="payment" className="input-big" inputMode="decimal" autoComplete="off" value={payment} onChange={(e) => setPayment(e.target.value)} />
+          </div>
+          <div className="field">
+            <label htmlFor="mpesa-code">
+              {t('sales.mpesaCode')} <span className="muted">({t('common.optional')})</span>
+            </label>
+            <input id="mpesa-code" autoComplete="off" autoCapitalize="characters" value={mpesaCode} onChange={(e) => setMpesaCode(e.target.value)} />
+            <p className="muted">{t('sales.mpesaCodeHint')}</p>
           </div>
           {error && <p role="alert" className="error">{t(error)}</p>}
           {overpay && <p role="alert" className="error">{t('sales.overpay', { balance: overpay })}</p>}
