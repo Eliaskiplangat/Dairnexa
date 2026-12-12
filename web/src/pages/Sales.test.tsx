@@ -373,6 +373,40 @@ describe('one sale', () => {
     expect((await db.milk_sales.get('s-1'))!.paid_cents).toBe(50_000)
   })
 
+  it('lists the payments, newest first, saying how each was recorded', async () => {
+    const { db } = await open({ paid_cents: 150_000 })
+    await db.sale_payments.bulkPut([
+      { id: 'p-1', sale_id: 's-1', amount_cents: 100_000, paid_on: '2026-12-02', source: 'manual' },
+      { id: 'p-2', sale_id: 's-1', amount_cents: 50_000, paid_on: '2026-12-03', source: 'mpesa_reported', receipt: 'QGH7XYZ123' },
+    ])
+
+    const list = await screen.findByRole('list', { name: 'Payments received' })
+    const rows = within(list).getAllByRole('listitem')
+
+    expect(rows).toHaveLength(2)
+    expect(rows[0]).toHaveTextContent('KES 500')
+    expect(rows[0]).toHaveTextContent('M-Pesa code QGH7XYZ123 (typed in)')
+    expect(rows[0]).not.toHaveTextContent('confirmed')
+    expect(rows[1]).toHaveTextContent('KES 1,000')
+    expect(rows[1]).toHaveTextContent('Recorded by hand')
+  })
+
+  it('shows a payment as it is recorded', async () => {
+    const { user } = await open()
+
+    await user.type(await screen.findByLabelText('Amount received (KES)'), '1000')
+    await user.click(screen.getByRole('button', { name: 'Save payment' }))
+
+    const list = await screen.findByRole('list', { name: 'Payments received' })
+    expect(within(list).getAllByRole('listitem')).toHaveLength(1)
+  })
+
+  it('shows no payments list when none are recorded', async () => {
+    await open()
+    await screen.findByTestId('sale-amount')
+    expect(screen.queryByRole('list', { name: 'Payments received' })).not.toBeInTheDocument()
+  })
+
   it('offers no payment form once everything is paid', async () => {
     await open({ paid_cents: 450_000 })
     await screen.findByTestId('sale-status')
