@@ -52,7 +52,7 @@ describe('payments sync as their own records', () => {
     expect(await syncOnce(db, farmId, server)).toMatchObject({ status: 'ok', rejected: 0 })
 
     expect((await db.milk_sales.get('s-1'))!.paid_cents).toBe(150_000)
-    expect((server.get('milk_sales', 's-1')!.record as MilkSale).paid_cents).toBe(150_000)
+    expect((server.get('milk_sales', 's-1')!.record as unknown as MilkSale).paid_cents).toBe(150_000)
     expect(await db.sale_payments.count()).toBe(1)
   })
 
@@ -79,7 +79,7 @@ describe('payments sync as their own records', () => {
     expect((await syncOnce(db, farmId, server)).status).toBe('ok')
 
     expect(server.live('sale_payments')).toHaveLength(1)
-    expect((server.get('milk_sales', 's-1')!.record as MilkSale).paid_cents).toBe(100_000)
+    expect((server.get('milk_sales', 's-1')!.record as unknown as MilkSale).paid_cents).toBe(100_000)
     expect((await db.milk_sales.get('s-1'))!.paid_cents).toBe(100_000)
   })
 
@@ -91,7 +91,7 @@ describe('payments sync as their own records', () => {
     await saveRecord(db, 'milk_sales', { ...unpaidSale, paid_cents: 0 }, 'update')
     await syncOnce(db, farmId, server)
 
-    expect((server.get('milk_sales', 's-1')!.record as MilkSale).paid_cents).toBe(100_000)
+    expect((server.get('milk_sales', 's-1')!.record as unknown as MilkSale).paid_cents).toBe(100_000)
     expect((await db.milk_sales.get('s-1'))!.paid_cents).toBe(100_000)
   })
 
