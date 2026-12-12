@@ -57,6 +57,13 @@ function SaleView({ sale, buyerName }: { sale: MilkSale; buyerName: string | nul
   const status = paymentStatus(sale)
   const balance = balanceCents(sale)
 
+  // Newest first. Empty for sales whose payments have not reached this phone yet.
+  const payments =
+    useLiveQuery(
+      async () => (await db.sale_payments.where('sale_id').equals(sale.id).sortBy('paid_on')).reverse(),
+      [db, sale.id],
+    ) ?? []
+
   // Each payment is its own record with its own id; see recordSalePayment.
   async function addPayment(cents: number, receipt: string | null = null) {
     await recordSalePayment(db, sale.id, {
@@ -132,6 +139,25 @@ function SaleView({ sale, buyerName }: { sale: MilkSale; buyerName: string | nul
           </div>
         </dl>
       </section>
+
+      {payments.length > 0 && (
+        <section className="card">
+          <h2>{t('sales.payments')}</h2>
+          <ul aria-label={t('sales.payments')} style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+            {payments.map((payment) => (
+              <li key={payment.id}>
+                <strong>{formatKes(payment.amount_cents)}</strong>
+                <span className="muted">
+                  {' · '}
+                  {formatDay(payment.paid_on, language)}
+                  {' · '}
+                  {t(`sales.paymentSource.${payment.source}`, { code: payment.receipt ?? '' })}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {canManage && balance > 0 && (
         <form className="card" onSubmit={recordPayment} noValidate>
